@@ -1,0 +1,252 @@
+{
+  "schema_version": "1.0",
+  "mode": "replay",
+  "max_calls": 30,
+  "output_tokens": 768,
+  "token_budget": 500000,
+  "participants": [
+    {
+      "family": "gpt",
+      "model": "fixture-gpt",
+      "url": "https://gpt.example.invalid/generate",
+      "allowed_commits": [],
+      "approved_inputs": []
+    },
+    {
+      "family": "deepseek",
+      "model": "fixture-deepseek",
+      "url": "https://deepseek.example.invalid/generate",
+      "allowed_commits": [],
+      "approved_inputs": []
+    },
+    {
+      "family": "qwen",
+      "model": "fixture-qwen",
+      "url": "https://qwen.example.invalid/generate",
+      "allowed_commits": [],
+      "approved_inputs": []
+    },
+    {
+      "family": "gemini",
+      "model": "fixture-gemini",
+      "url": "https://gemini.example.invalid/generate",
+      "allowed_commits": [],
+      "approved_inputs": []
+    }
+  ],
+  "responses": {
+    "f018829d7915302eb399f6cbf7d82a771fb0f122bbb1f96116fb4dd6d8db150d": {
+      "status": "completed",
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"links\":{\"K1\":{\"evidence\":[\"S1\",\"S2\"],\"polarity\":\"-\"},\"K2\":{\"evidence\":[\"S3\"],\"polarity\":\"+\"}},\"roles\":{\"E1\":\"stock\",\"E2\":\"actuator\"}}"
+            }
+          ]
+        }
+      ],
+      "usage": {
+        "total_tokens": 210
+      }
+    },
+    "cd6226b59865a4368a9e130818b6f31c295b9c148245a668809a64b424cc487f": {
+      "status": "completed",
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"checks\":{\"actuation\":[\"S3\"],\"closes_on_source\":[\"S4\"],\"decision\":[\"S2\"],\"sensing\":[\"S1\"]},\"counterevidence\":[],\"verdict\":\"pass\"}"
+            }
+          ]
+        }
+      ],
+      "usage": {
+        "total_tokens": 210
+      }
+    },
+    "63893f9110c05ee8a81532070ce4cdd5f9a6aeb93624172ca52608cf0898f75f": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "message": {
+            "content": "{\"checks\":{\"actuation\":[\"S3\"],\"closes_on_source\":[\"S4\"],\"decision\":[\"S2\"],\"sensing\":[\"S1\"]},\"counterevidence\":[],\"verdict\":\"pass\"}"
+          }
+        }
+      ],
+      "usage": {
+        "total_tokens": 212
+      }
+    },
+    "1db0dde3e027e2b2d36b6eb1fb9227baf3d807fe7857fa8f67a6af66e2e1176f": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "message": {
+            "content": "{\"checks\":{\"actuation\":[\"S3\"],\"closes_on_source\":[\"S4\"],\"decision\":[\"S2\"],\"sensing\":[\"S1\"]},\"counterevidence\":[],\"verdict\":\"pass\"}"
+          }
+        }
+      ],
+      "usage": {
+        "total_tokens": 212
+      }
+    },
+    "4d2d77cdbbdc4faec37dfb201a2c0d5fa3a82e0184aa1d2ce5edd636a693104c": {
+      "candidates": [
+        {
+          "finishReason": "STOP",
+          "content": {
+            "parts": [
+              {
+                "text": "{\"checks\":{\"actuation\":[\"S3\"],\"closes_on_source\":[\"S4\"],\"decision\":[\"S2\"],\"sensing\":[\"S1\"]},\"counterevidence\":[],\"verdict\":\"pass\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "usageMetadata": {
+        "totalTokenCount": 211
+      }
+    },
+    "cdbc93797c5d17ae8184f5c53efda1b8f0949362def414f38c56dd292444efb1": {
+      "status": "completed",
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"links\":{\"K1\":{\"evidence\":[\"S1\",\"S2\"],\"polarity\":\"-\"},\"K2\":{\"evidence\":[\"S3\"],\"polarity\":\"+\"}},\"roles\":{\"E1\":\"stock\",\"E2\":\"actuator\"}}"
+            }
+          ]
+        }
+      ],
+      "usage": {
+        "total_tokens": 210
+      }
+    },
+    "2deb23162493cdb4f27263c7d2fe48b0854a1c32a100f862ef6ae448f8969c9d": {
+      "status": "completed",
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"checks\":{\"actuation\":[\"S3\"],\"closes_on_source\":[],\"decision\":[\"S2\"],\"sensing\":[\"S1\"]},\"counterevidence\":[\"S6\"],\"verdict\":\"fail\"}"
+            }
+          ]
+        }
+      ],
+      "usage": {
+        "total_tokens": 210
+      }
+    },
+    "0a300cd44cebf6b1cae3c7ae843f3df644783c3d5a2f58b82ed97a1682feea79": {
+      "status": "completed",
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"links\":{\"K1\":{\"evidence\":[\"S1\",\"S2\"],\"polarity\":\"-\"},\"K2\":{\"evidence\":[\"S3\"],\"polarity\":\"+\"}},\"roles\":{\"E1\":\"stock\",\"E2\":\"actuator\"}}"
+            }
+          ]
+        }
+      ],
+      "usage": {
+        "total_tokens": 210
+      }
+    },
+    "1b95a35e429c0d8073b946d41e54143ccdd868bc2745ef1751ee73ee717ceda5": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "message": {
+            "content": "{\"checks\":{\"actuation\":[\"S3\"],\"closes_on_source\":[\"S4\"],\"decision\":[\"S2\"],\"sensing\":[\"S1\"]},\"counterevidence\":[],\"verdict\":\"pass\"}"
+          }
+        }
+      ],
+      "usage": {
+        "total_tokens": 212
+      }
+    },
+    "65d0c7c09f4022d228caac3dd1565c0f8653b53097349fc6c54496b340b3f420": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "message": {
+            "content": "{\"checks\":{\"actuation\":[\"S3\"],\"closes_on_source\":[],\"decision\":[\"S2\"],\"sensing\":[\"S1\"]},\"counterevidence\":[],\"verdict\":\"uncertain\"}"
+          }
+        }
+      ],
+      "usage": {
+        "total_tokens": 212
+      }
+    },
+    "30016cf110b17f57beccb947980eba3ecc310db672068c8e8740be774e637504": {
+      "candidates": [
+        {
+          "finishReason": "STOP",
+          "content": {
+            "parts": [
+              {
+                "text": "{\"checks\":{\"actuation\":[\"S3\"],\"closes_on_source\":[],\"decision\":[\"S2\"],\"sensing\":[\"S1\"]},\"counterevidence\":[\"S6\"],\"verdict\":\"fail\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "usageMetadata": {
+        "totalTokenCount": 211
+      }
+    }
+  },
+  "context": [
+    {
+      "kind": "doc",
+      "span": {
+        "path": "README.md",
+        "start_line": 2,
+        "end_line": 2
+      },
+      "commit": "b126bf620b2915df6f8b80dbc100d9560ffacb31",
+      "loop_id": "L001"
+    },
+    {
+      "kind": "code",
+      "span": {
+        "path": "cache.py",
+        "start_line": 2,
+        "end_line": 3
+      },
+      "commit": "b126bf620b2915df6f8b80dbc100d9560ffacb31",
+      "loop_id": "L001"
+    },
+    {
+      "kind": "doc",
+      "span": {
+        "path": "README.md",
+        "start_line": 3,
+        "end_line": 3
+      },
+      "commit": "b126bf620b2915df6f8b80dbc100d9560ffacb31",
+      "loop_id": "L002"
+    },
+    {
+      "kind": "code",
+      "span": {
+        "path": "transient.py",
+        "start_line": 2,
+        "end_line": 4
+      },
+      "commit": "b126bf620b2915df6f8b80dbc100d9560ffacb31",
+      "loop_id": "L002"
+    }
+  ]
+}

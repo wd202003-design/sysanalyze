@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run-20261120T030000Z-a1b2c3",
+  "interrupt_id": "int-001",
+  "decided_by": "alice",
+  "decided_at": "2026-11-20T03:15:00Z",
+  "decisions": [
+    { "item_id": "L001", "action": "accept" },
+    { "item_id": "L002", "action": "edit", "note": "keep as candidate, lower confidence", "edits": { "confidence": "low" } }
+  ]
+}

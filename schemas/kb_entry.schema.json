@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysanalyze.local/schemas/kb_entry.schema.json",
+  "title": "Knowledge-base entry (reusable key code)",
+  "type": "object",
+  "required": ["schema_version", "id", "status", "role", "patterns", "language", "source", "license",
+               "code_kind", "evidence", "reuse_level", "ast_hash", "summary", "confidence", "human_reviewed",
+               "created_at", "updated_at"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "2.0" },
+    "id": { "type": "string", "pattern": "^kb-[0-9]{4,}$" },
+    "status": { "enum": ["active", "stale", "deprecated"], "description": "stale = source commit changed or file moved." },
+    "code_kind": { "enum": ["framework", "algorithm", "business"], "description": "Primary responsibility of the extracted symbol, supported by evidence." },
+    "role": { "enum": ["sensor", "controller", "actuator", "stock_manager", "boundary_gateway", "transformer", "other"] },
+    "patterns": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+      "description": "Loop/design patterns, e.g. circuit-breaker, rate-limit, retry-backoff."
+    },
+    "loop": {
+      "type": "object",
+      "required": ["run_id", "loop_id", "polarity"],
+      "additionalProperties": false,
+      "properties": {
+        "run_id": { "$ref": "common.schema.json#/$defs/run_id" },
+        "loop_id": { "type": "string", "pattern": "^L[0-9]{3,}$" },
+        "polarity": { "enum": ["R", "B"] },
+        "delay": { "type": "string" }
+      }
+    },
+    "topics": { "type": "array", "items": { "type": "string" } },
+    "language": { "anyOf": [{ "$ref": "common.schema.json#/$defs/language" }, { "const": "typescript" }] },
+    "framework": { "type": "string" },
+    "source": {
+      "type": "object",
+      "required": ["repo", "commit", "path", "start_line", "end_line"],
+      "additionalProperties": false,
+      "properties": {
+        "repo": { "type": "string" },
+        "commit": { "$ref": "common.schema.json#/$defs/commit" },
+        "path": { "$ref": "common.schema.json#/$defs/relpath" },
+        "start_line": { "type": "integer", "minimum": 1 },
+        "end_line": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "license": { "type": "string", "minLength": 1, "description": "SPDX identifier, or NOASSERTION / UNKNOWN." },
+    "reuse_level": { "enum": ["copy", "adapt", "reference"] },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unresolved": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "spans": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/span" } },
+        "stdlib": { "type": "array", "items": { "type": "string" } },
+        "external": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+          }
+        },
+        "internal": { "type": "array", "items": { "type": "string" }, "description": "Symbols pulled in by closure slicing." }
+      }
+    },
+    "ast_hash": { "$ref": "common.schema.json#/$defs/sha256", "description": "sysanalyze-symbol-v1: SHA-256 of the JSON tuple [profile, language, normalized syntax]. See docs/m3.md." },
+    "parser_version": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string", "minLength": 1 },
+    "preconditions": { "type": "string" },
+    "snippet_path": { "$ref": "common.schema.json#/$defs/relpath" },
+    "tests": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/relpath" } },
+    "evidence": { "type": "array", "minItems": 1, "contains": { "properties": { "kind": { "const": "code" } } }, "items": { "$ref": "common.schema.json#/$defs/evidence" } },
+    "confidence": { "$ref": "common.schema.json#/$defs/confidence" },
+    "human_reviewed": { "type": "boolean" },
+    "review": {
+      "type": "object",
+      "required": ["reviewer", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "reviewer": { "type": "string" },
+        "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "note": { "type": "string" }
+      }
+    },
+    "supersedes": { "type": "array", "items": { "type": "string", "pattern": "^kb-[0-9]{4,}$" } },
+    "created_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updated_at": { "$ref": "common.schema.json#/$defs/timestamp" }
+  },
+  "allOf": [
+    { "if": { "properties": { "reuse_level": { "enum": ["copy", "adapt"] } } }, "then": { "required": ["snippet_path"] } },
+    {
+      "if": { "properties": { "reuse_level": { "const": "copy" } }, "required": ["reuse_level"] },
+      "then": {
+        "required": ["human_reviewed", "review"],
+        "properties": {
+          "human_reviewed": { "const": true },
+          "license": { "not": { "enum": ["UNKNOWN", "NOASSERTION"] } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "license": { "enum": ["UNKNOWN", "NOASSERTION"] } }, "required": ["license"] },
+      "then": { "properties": { "reuse_level": { "const": "reference" } } }
+    }
+  ]
+}

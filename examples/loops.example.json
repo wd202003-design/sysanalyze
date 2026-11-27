@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run-20261120T030000Z-a1b2c3",
+  "repo": { "name": "example/payments", "commit": "a1b2c3d4e5f6", "languages": ["go"] },
+  "generated_at": "2026-11-20T03:10:00Z",
+  "graph_ref": "graph/structure.json",
+  "producer": {
+    "name": "sysanalyze", "version": "0.1.0", "model": "illustrative-model",
+    "prompt_versions": { "modeler": "m-0.1", "verifier": "v-0.1" }
+  },
+  "loops": [
+    {
+      "id": "L001",
+      "name": "Circuit breaker around downstream client",
+      "type": "B",
+      "status": "verified",
+      "pattern": "circuit-breaker",
+      "description": "Failures open the breaker, which rejects requests and relieves the downstream.",
+      "elements": [
+        { "id": "E1", "role": "sensor", "name": "failure counter", "spans": [{ "path": "pkg/cb/breaker.go", "start_line": 40, "end_line": 52 }] },
+        { "id": "E2", "role": "controller", "name": "breaker state machine", "spans": [{ "path": "pkg/cb/breaker.go", "start_line": 54, "end_line": 88 }] },
+        { "id": "E3", "role": "actuator", "name": "request gate", "spans": [{ "path": "pkg/cb/breaker.go", "start_line": 20, "end_line": 38 }] },
+        { "id": "E4", "role": "plant", "name": "downstream service load" }
+      ],
+      "links": [
+        { "id": "K1", "from": "E4", "to": "E1", "polarity": "+", "kind": "data", "mechanism": "downstream errors increment the failure counter",
+          "evidence": [{ "kind": "code", "span": { "path": "pkg/cb/breaker.go", "start_line": 44, "end_line": 48 }, "note": "OnError() increments failures" }] },
+        { "id": "K2", "from": "E1", "to": "E2", "polarity": "+", "kind": "control", "mechanism": "failures >= threshold opens the breaker",
+          "evidence": [{ "kind": "code", "span": { "path": "pkg/cb/breaker.go", "start_line": 60, "end_line": 66 }, "note": "threshold comparison" }] },
+        { "id": "K3", "from": "E2", "to": "E3", "polarity": "+", "kind": "control", "mechanism": "open state makes the gate reject",
+          "evidence": [{ "kind": "code", "span": { "path": "pkg/cb/breaker.go", "start_line": 22, "end_line": 28 }, "note": "Allow() returns ErrOpen when open" }] },
+        { "id": "K4", "from": "E3", "to": "E4", "polarity": "-", "kind": "resource", "mechanism": "rejected requests reduce load reaching the downstream",
+          "evidence": [{ "kind": "code", "span": { "path": "pkg/cb/breaker.go", "start_line": 22, "end_line": 28 }, "note": "request not forwarded" }] }
+      ],
+      "delays": [{ "link_id": "K2", "kind": "timer", "estimate": "30s open window before half-open probe",
+                   "evidence": [{ "kind": "code", "span": { "path": "pkg/cb/breaker.go", "start_line": 70, "end_line": 76 }, "note": "openTimeout" }] }],
+      "confidence": "high",
+      "evidence": [{ "kind": "code", "span": { "path": "pkg/cb/breaker.go", "start_line": 12, "end_line": 88 }, "note": "whole state machine" }],
+      "verification": { "verifier": "verifier-agent", "round": 1, "verdict": "pass",
+        "checks": { "sensing": true, "decision": true, "actuation": true, "closes_on_source": true } }
+    },
+    {
+      "id": "L002",
+      "name": "Client retry amplification",
+      "type": "R",
+      "status": "candidate",
+      "pattern": "retry-storm",
+      "elements": [
+        { "id": "E1", "role": "sensor", "name": "error result in caller" },
+        { "id": "E2", "role": "actuator", "name": "immediate retry" },
+        { "id": "E3", "role": "plant", "name": "downstream load" }
+      ],
+      "links": [
+        { "id": "K1", "from": "E1", "to": "E2", "polarity": "+", "mechanism": "any error triggers retry",
+          "evidence": [{ "kind": "code", "span": { "path": "internal/pay/client.go", "start_line": 101, "end_line": 112 }, "note": "for loop retries on err != nil, no backoff" }] },
+        { "id": "K2", "from": "E2", "to": "E3", "polarity": "+", "mechanism": "each retry is an extra request",
+          "evidence": [{ "kind": "code", "span": { "path": "internal/pay/client.go", "start_line": 104, "end_line": 106 }, "note": "re-issues the call" }] },
+        { "id": "K3", "from": "E3", "to": "E1", "polarity": "+", "mechanism": "higher load raises error probability (inferred, not shown in code)",
+          "evidence": [{ "kind": "doc", "note": "inferred from timeout configuration; needs runtime evidence" }] }
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G001", "kind": "no_backpressure", "severity": "high", "confidence": "medium",
+      "target": { "path": "internal/queue/worker.go", "start_line": 30, "end_line": 55 },
+      "description": "Producer enqueues into an unbounded channel with no consumer-lag sensing.",
+      "evidence": [{ "kind": "code", "span": { "path": "internal/queue/worker.go", "start_line": 33, "end_line": 36 }, "note": "make(chan Job) replaced by slice append, no cap check" }]
+    }
+  ],
+  "archetypes": [
+    { "id": "A001", "name": "fixes-that-fail", "loops": ["L001", "L002"], "confidence": "low",
+      "rationale": "Retries (quick fix for failures) increase load that the breaker later has to absorb." }
+  ]
+}

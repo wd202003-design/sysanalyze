@@ -1,0 +1,8 @@
+{
+  "schema_version":"1.0","commit":"b126bf620b2915df6f8b80dbc100d9560ffacb31",
+  "review_ref":"synthetic-cache-v1","split":"synthetic",
+  "cases":[
+    {"id":"persistent","span":{"path":"cache.py","start_line":5,"end_line":8},"pattern":"cache","positive":true},
+    {"id":"transient","span":{"path":"transient.py","start_line":6,"end_line":9},"pattern":"cache","positive":false}
+  ]
+}

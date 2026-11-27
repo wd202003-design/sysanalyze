@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysanalyze.local/schemas/findings.schema.json",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version","run_id","commit","producer","goal","section","findings"],
+  "properties": {
+    "schema_version": {"const":"1.0"}, "run_id":{"$ref":"common.schema.json#/$defs/run_id"},
+    "commit":{"type":"string","pattern":"^[a-f0-9]{40}$"},
+    "producer":{"$ref":"common.schema.json#/$defs/producer"},
+    "goal":{"enum":["learn","audit","refactor"]}, "section":{"type":"string","minLength":1},
+    "findings":{"type":"array","items":{"type":"object","additionalProperties":false,
+      "required":["loop_id","statement","detail","evidence","confidence"],
+      "properties":{
+        "loop_id":{"type":"string","pattern":"^L[0-9]{3,}$"},
+        "statement":{"type":"string","minLength":1}, "detail":{"type":"string","minLength":1},
+        "confidence":{"$ref":"common.schema.json#/$defs/confidence"},
+        "evidence":{"type":"array","minItems":1,"items":{"$ref":"common.schema.json#/$defs/evidence"}}
+      }
+    }}
+  }
+}

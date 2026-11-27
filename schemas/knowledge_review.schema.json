@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysanalyze.local/schemas/knowledge_review.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "$ref": "common.schema.json#/$defs/run_id"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "parents": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{40}$"
+      }
+    },
+    "proposal": {
+      "$ref": "knowledge.schema.json"
+    },
+    "blobs": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/sha256"
+      }
+    },
+    "decision": {
+      "$ref": "decision.schema.json"
+    },
+    "slices": {
+      "type": "object",
+      "patternProperties": {
+        "^kb-[0-9]{4,}$": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "language": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/language"
+                },
+                {
+                  "const": "typescript"
+                }
+              ]
+            },
+            "span": {
+              "$ref": "common.schema.json#/$defs/span"
+            },
+            "license": {
+              "type": "string",
+              "minLength": 1,
+              "description": "SPDX identifier, or NOASSERTION / UNKNOWN."
+            },
+            "license_files": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "common.schema.json#/$defs/sha256"
+              }
+            },
+            "ast_hash": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "references": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "closure": {
+              "const": "unverified"
+            },
+            "normalizer": {
+              "const": "sysanalyze-symbol-v1"
+            },
+            "helpers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "span",
+                  "text"
+                ],
+                "properties": {
+                  "span": {
+                    "$ref": "common.schema.json#/$defs/span"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "parser_version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "language",
+            "span",
+            "license",
+            "license_files",
+            "ast_hash",
+            "text",
+            "references",
+            "closure",
+            "normalizer"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "assessment": {
+      "type": "object",
+      "required": [
+        "mode",
+        "opinions",
+        "calls"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "replay",
+            "live"
+          ]
+        },
+        "opinions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "eligible",
+              "extraction",
+              "verification",
+              "sources"
+            ],
+            "properties": {
+              "eligible": {
+                "type": "boolean"
+              },
+              "extraction": {
+                "type": "object",
+                "required": [
+                  "statement",
+                  "scope",
+                  "exceptions",
+                  "code_kind",
+                  "support",
+                  "counter"
+                ],
+                "properties": {
+                  "statement": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scope": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "exceptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "code_kind": {
+                    "enum": [
+                      "algorithm",
+                      "framework",
+                      "business",
+                      null
+                    ]
+                  },
+                  "support": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^S[1-9][0-9]*$"
+                    }
+                  },
+                  "counter": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^S[1-9][0-9]*$"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "verification": {
+                "type": "object",
+                "required": [
+                  "verdict",
+                  "support",
+                  "counter"
+                ],
+                "properties": {
+                  "verdict": {
+                    "enum": [
+                      "pass",
+                      "fail",
+                      "uncertain"
+                    ]
+                  },
+                  "support": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^S[1-9][0-9]*$"
+                    }
+                  },
+                  "counter": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^S[1-9][0-9]*$"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "sources": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "knowledge.schema.json#/$defs/item/properties/evidence/items"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "calls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "family": {
+                "enum": [
+                  "gpt",
+                  "qwen",
+                  "deepseek",
+                  "gemini",
+                  "local"
+                ]
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1
+              },
+              "endpoint_hash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "input_hash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "prompt": {
+                "enum": [
+                  "knowledge-1.0",
+                  "knowledge_verifier-1.0"
+                ]
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/span"
+                }
+              },
+              "reserved_tokens": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "total_tokens": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "output_limit": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "elapsed_ms": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "family",
+              "model",
+              "endpoint_hash",
+              "input_hash",
+              "prompt",
+              "sources",
+              "reserved_tokens",
+              "total_tokens",
+              "output_limit",
+              "elapsed_ms"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "edit_verification": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "verdict",
+          "support",
+          "counter"
+        ],
+        "properties": {
+          "verdict": {
+            "enum": [
+              "pass",
+              "fail",
+              "uncertain"
+            ]
+          },
+          "support": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^S[1-9][0-9]*$"
+            }
+          },
+          "counter": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^S[1-9][0-9]*$"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "commit",
+    "parents",
+    "proposal",
+    "blobs"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "mode": "replay",
+  "max_calls": 8,
+  "output_tokens": 512,
+  "participants": [
+    {
+      "family": "local",
+      "model": "fixture-v1",
+      "url": "http://localhost:11434/v1/chat/completions",
+      "allowed_commits": [],
+      "approved_inputs": []
+    }
+  ],
+  "responses": {},
+  "token_budget": 64000
+}

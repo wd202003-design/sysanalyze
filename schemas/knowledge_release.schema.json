@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysanalyze.local/schemas/knowledge_release.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "commit": {
+      "$ref": "knowledge.schema.json#/properties/commit"
+    },
+    "parents": {
+      "$ref": "knowledge_review.schema.json#/properties/parents"
+    },
+    "run_id": {
+      "$ref": "common.schema.json#/$defs/run_id"
+    },
+    "repository": {
+      "$ref": "knowledge.schema.json#/properties/repository"
+    },
+    "previous": {
+      "$ref": "knowledge.schema.json#/properties/previous"
+    },
+    "producer": {
+      "$ref": "common.schema.json#/$defs/producer"
+    },
+    "decision_hash": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "claim": {
+            "$ref": "knowledge.schema.json#/$defs/item"
+          },
+          "review": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "by",
+              "at",
+              "action"
+            ],
+            "properties": {
+              "by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at": {
+                "$ref": "common.schema.json#/$defs/timestamp"
+              },
+              "action": {
+                "enum": [
+                  "edit",
+                  "accept"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "entry": {
+            "$ref": "kb_entry.schema.json"
+          },
+          "snippet_hash": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "license_files": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            }
+          },
+          "assessment": {
+            "$ref": "knowledge_review.schema.json#/properties/assessment/properties/opinions/additionalProperties"
+          },
+          "edit_verification": {
+            "$ref": "knowledge_review.schema.json#/properties/edit_verification/additionalProperties"
+          }
+        },
+        "required": [
+          "claim",
+          "review",
+          "assessment"
+        ]
+      }
+    },
+    "mode": {
+      "enum": [
+        "live",
+        "replay"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "commit",
+    "parents",
+    "run_id",
+    "repository",
+    "previous",
+    "producer",
+    "decision_hash",
+    "entries",
+    "mode"
+  ]
+}

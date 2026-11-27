@@ -1,0 +1,452 @@
+{
+  "schema_version": "1.0",
+  "repository": "fixtures/orders",
+  "previous": null,
+  "producer": {
+    "name": "sysanalyze-knowledge",
+    "version": "1.0",
+    "model": "synthetic-review-v1",
+    "prompt_versions": {
+      "knowledge": "1.0",
+      "knowledge_verifier": "1.0"
+    }
+  },
+  "commit": "18e999a349eb037134a3c83879e0805ddc186fce",
+  "parents": [],
+  "run_id": "run-20261120T030000Z-a1b2c3",
+  "entries": [
+    {
+      "claim": {
+        "id": "kb-0001",
+        "kind": "specification",
+        "statement": "Shipped orders are ineligible for a refund.",
+        "scope": "Fixture order service",
+        "exceptions": [],
+        "evidence": [
+          {
+            "kind": "doc",
+            "span": {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 2
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        ],
+        "counterevidence": [],
+        "topics": [
+          "orders"
+        ],
+        "confidence": "low"
+      },
+      "review": {
+        "by": "synthetic-test",
+        "at": "2026-11-20T03:10:00Z",
+        "action": "accept"
+      },
+      "assessment": {
+        "eligible": true,
+        "extraction": {
+          "statement": "Shipped orders are ineligible for a refund.",
+          "scope": "Fixture order service",
+          "exceptions": [],
+          "code_kind": null,
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "verification": {
+          "verdict": "pass",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "sources": {
+          "S1": {
+            "kind": "doc",
+            "span": {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 2
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        }
+      }
+    },
+    {
+      "claim": {
+        "id": "kb-0002",
+        "kind": "architecture",
+        "statement": "Dispatch delegates an event to the handler registered under its kind.",
+        "scope": "Fixture order service",
+        "exceptions": [],
+        "evidence": [
+          {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 13,
+              "end_line": 14,
+              "symbol": "dispatch"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        ],
+        "counterevidence": [],
+        "topics": [
+          "orders"
+        ],
+        "confidence": "low",
+        "code": {
+          "code_kind": "framework",
+          "role": "other",
+          "patterns": [],
+          "reuse_level": "copy",
+          "citation": 0
+        }
+      },
+      "review": {
+        "by": "synthetic-test",
+        "at": "2026-11-20T03:10:00Z",
+        "action": "accept"
+      },
+      "assessment": {
+        "eligible": true,
+        "extraction": {
+          "statement": "Dispatch delegates an event to the handler registered under its kind.",
+          "scope": "Fixture order service",
+          "exceptions": [],
+          "code_kind": "framework",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "verification": {
+          "verdict": "pass",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "sources": {
+          "S1": {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 13,
+              "end_line": 14,
+              "symbol": "dispatch"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        }
+      },
+      "snippet_hash": "sha256:4adf52ffd05d90dd3b811f5ccd925ae7a9310c897b4abd81e203a5e359944fa0",
+      "entry": {
+        "schema_version": "2.0",
+        "id": "kb-0002",
+        "status": "active",
+        "source": {
+          "repo": "fixtures/orders",
+          "commit": "18e999a349eb037134a3c83879e0805ddc186fce",
+          "path": "orders.py",
+          "start_line": 13,
+          "end_line": 14
+        },
+        "dependencies": {
+          "internal": [],
+          "spans": [],
+          "unresolved": [
+            "attribute:kind"
+          ]
+        },
+        "language": "python",
+        "license": "MIT",
+        "ast_hash": "sha256:f332758774e8288a4737cb76f894d84900250ba2d6476ed9161c001ecfded6d6",
+        "confidence": "low",
+        "summary": "Dispatch delegates an event to the handler registered under its kind.",
+        "topics": [
+          "orders"
+        ],
+        "evidence": [
+          {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 13,
+              "end_line": 14,
+              "symbol": "dispatch"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        ],
+        "human_reviewed": true,
+        "review": {
+          "reviewer": "synthetic-test",
+          "at": "2026-11-20T03:10:00Z"
+        },
+        "created_at": "2026-11-20T03:10:00Z",
+        "updated_at": "2026-11-20T03:10:00Z",
+        "code_kind": "framework",
+        "role": "other",
+        "reuse_level": "copy",
+        "patterns": [],
+        "snippet_path": "kb/run-20261120T030000Z-a1b2c3/kb-0002/snippet.py"
+      },
+      "references": [
+        "attribute:kind"
+      ],
+      "license_files": {}
+    },
+    {
+      "claim": {
+        "id": "kb-0003",
+        "kind": "algorithm",
+        "statement": "Median returns the upper middle element of the sorted nonempty sequence.",
+        "scope": "Fixture order service",
+        "exceptions": [],
+        "evidence": [
+          {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 8,
+              "end_line": 10,
+              "symbol": "median"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        ],
+        "counterevidence": [],
+        "topics": [
+          "orders"
+        ],
+        "confidence": "low",
+        "code": {
+          "code_kind": "algorithm",
+          "role": "other",
+          "patterns": [],
+          "reuse_level": "copy",
+          "citation": 0
+        }
+      },
+      "review": {
+        "by": "synthetic-test",
+        "at": "2026-11-20T03:10:00Z",
+        "action": "accept"
+      },
+      "assessment": {
+        "eligible": true,
+        "extraction": {
+          "statement": "Median returns the upper middle element of the sorted nonempty sequence.",
+          "scope": "Fixture order service",
+          "exceptions": [],
+          "code_kind": "algorithm",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "verification": {
+          "verdict": "pass",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "sources": {
+          "S1": {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 8,
+              "end_line": 10,
+              "symbol": "median"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        }
+      },
+      "snippet_hash": "sha256:8dc92bbddbccf2d17c588559d2ca50d207bf64170ebbb8426e21d28166e6ac05",
+      "entry": {
+        "schema_version": "2.0",
+        "id": "kb-0003",
+        "status": "active",
+        "source": {
+          "repo": "fixtures/orders",
+          "commit": "18e999a349eb037134a3c83879e0805ddc186fce",
+          "path": "orders.py",
+          "start_line": 8,
+          "end_line": 10
+        },
+        "dependencies": {
+          "internal": [],
+          "spans": [],
+          "unresolved": []
+        },
+        "language": "python",
+        "license": "MIT",
+        "ast_hash": "sha256:b424e5c9c1aa4c8fd6db41e7eda8ede443bc43350a675669fe0e7b414d5c295b",
+        "confidence": "low",
+        "summary": "Median returns the upper middle element of the sorted nonempty sequence.",
+        "topics": [
+          "orders"
+        ],
+        "evidence": [
+          {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 8,
+              "end_line": 10,
+              "symbol": "median"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        ],
+        "human_reviewed": true,
+        "review": {
+          "reviewer": "synthetic-test",
+          "at": "2026-11-20T03:10:00Z"
+        },
+        "created_at": "2026-11-20T03:10:00Z",
+        "updated_at": "2026-11-20T03:10:00Z",
+        "code_kind": "algorithm",
+        "role": "other",
+        "reuse_level": "copy",
+        "patterns": [],
+        "snippet_path": "kb/run-20261120T030000Z-a1b2c3/kb-0003/snippet.py"
+      },
+      "references": [],
+      "license_files": {}
+    },
+    {
+      "claim": {
+        "id": "kb-0004",
+        "kind": "business",
+        "statement": "A shipped order has a zero refund. Other statuses receive the paid amount.",
+        "scope": "Fixture order service",
+        "exceptions": [],
+        "evidence": [
+          {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 2,
+              "end_line": 5,
+              "symbol": "refund"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        ],
+        "counterevidence": [],
+        "topics": [
+          "orders"
+        ],
+        "confidence": "low",
+        "code": {
+          "code_kind": "business",
+          "role": "other",
+          "patterns": [],
+          "reuse_level": "copy",
+          "citation": 0
+        }
+      },
+      "review": {
+        "by": "synthetic-test",
+        "at": "2026-11-20T03:10:00Z",
+        "action": "accept"
+      },
+      "assessment": {
+        "eligible": true,
+        "extraction": {
+          "statement": "A shipped order has a zero refund. Other statuses receive the paid amount.",
+          "scope": "Fixture order service",
+          "exceptions": [],
+          "code_kind": "business",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "verification": {
+          "verdict": "pass",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "sources": {
+          "S1": {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 2,
+              "end_line": 5,
+              "symbol": "refund"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        }
+      },
+      "snippet_hash": "sha256:18dffcee75100fbfbb9ac54df528657b1254051298e12e15208be18d0ddd7093",
+      "entry": {
+        "schema_version": "2.0",
+        "id": "kb-0004",
+        "status": "active",
+        "source": {
+          "repo": "fixtures/orders",
+          "commit": "18e999a349eb037134a3c83879e0805ddc186fce",
+          "path": "orders.py",
+          "start_line": 2,
+          "end_line": 5
+        },
+        "dependencies": {
+          "internal": [],
+          "spans": [],
+          "unresolved": []
+        },
+        "language": "python",
+        "license": "MIT",
+        "ast_hash": "sha256:6ade04b71771edda39d6b101948179bf048f9edaafe0c8a126266ce9d0a703a3",
+        "confidence": "low",
+        "summary": "A shipped order has a zero refund. Other statuses receive the paid amount.",
+        "topics": [
+          "orders"
+        ],
+        "evidence": [
+          {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 2,
+              "end_line": 5,
+              "symbol": "refund"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        ],
+        "human_reviewed": true,
+        "review": {
+          "reviewer": "synthetic-test",
+          "at": "2026-11-20T03:10:00Z"
+        },
+        "created_at": "2026-11-20T03:10:00Z",
+        "updated_at": "2026-11-20T03:10:00Z",
+        "code_kind": "business",
+        "role": "other",
+        "reuse_level": "copy",
+        "patterns": [],
+        "snippet_path": "kb/run-20261120T030000Z-a1b2c3/kb-0004/snippet.py"
+      },
+      "references": [],
+      "license_files": {}
+    }
+  ],
+  "mode": "replay",
+  "decision_hash": "sha256:cf77f52fa5c8a0731ebc71b4f905043ccb757b03b2dd3e5a2e57d708be6a33a3"
+}

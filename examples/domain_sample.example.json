@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "task": "code_kind",
+  "repo_id": "example/payments",
+  "commit": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+  "evidence": { "path": "pkg/cb/breaker.go", "start_line": 54, "end_line": 88 },
+  "label": "algorithm",
+  "rationale": "The main symbol computes breaker state transitions from a failure threshold and a timer.",
+  "review_ref": "fictional-review-001",
+  "usage_ref": "fictional-example-only",
+  "split": "train"
+}

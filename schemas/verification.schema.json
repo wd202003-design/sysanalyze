@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysanalyze.local/schemas/verification.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "$ref": "common.schema.json#/$defs/run_id"
+    },
+    "commit": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "mode": {
+      "enum": [
+        "live",
+        "replay",
+        "unused"
+      ]
+    },
+    "prompt_versions": {
+      "type": "object",
+      "properties": {
+        "modeler": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "modeler",
+        "verifier"
+      ],
+      "additionalProperties": false
+    },
+    "rounds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "loop_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^L[0-9]{3,}$"
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "input_hash": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^S[1-9][0-9]*$"
+                },
+                "span": {
+                  "$ref": "common.schema.json#/$defs/span"
+                }
+              },
+              "required": [
+                "id",
+                "span"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "opinions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "family": {
+                  "enum": [
+                    "gpt",
+                    "deepseek",
+                    "qwen",
+                    "gemini",
+                    "local"
+                  ]
+                },
+                "model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "endpoint_hash": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "status": {
+                  "enum": [
+                    "ok",
+                    "denied",
+                    "missing",
+                    "timeout",
+                    "budget",
+                    "invalid",
+                    "failed"
+                  ]
+                },
+                "verdict": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "uncertain"
+                  ]
+                },
+                "checks": {
+                  "type": "object",
+                  "properties": {
+                    "sensing": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^S[1-9][0-9]*$"
+                      },
+                      "uniqueItems": true
+                    },
+                    "decision": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^S[1-9][0-9]*$"
+                      },
+                      "uniqueItems": true
+                    },
+                    "actuation": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^S[1-9][0-9]*$"
+                      },
+                      "uniqueItems": true
+                    },
+                    "closes_on_source": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^S[1-9][0-9]*$"
+                      },
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "sensing",
+                    "decision",
+                    "actuation",
+                    "closes_on_source"
+                  ],
+                  "additionalProperties": false
+                },
+                "counterevidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^S[1-9][0-9]*$"
+                  },
+                  "uniqueItems": true
+                },
+                "elapsed_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "family",
+                "model",
+                "endpoint_hash",
+                "status",
+                "elapsed_ms"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "planned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "valid": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "comparison": {
+            "enum": [
+              "single",
+              "complete",
+              "partial",
+              "incomplete"
+            ]
+          }
+        },
+        "required": [
+          "loop_id",
+          "round",
+          "input_hash",
+          "evidence",
+          "opinions",
+          "planned",
+          "valid",
+          "failed",
+          "comparison"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "enum": [
+              "gpt",
+              "qwen",
+              "deepseek",
+              "gemini",
+              "local"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "endpoint_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "input_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "prompt": {
+            "enum": [
+              "modeler-1.0",
+              "verifier-1.0"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/span"
+            }
+          },
+          "reserved_tokens": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "output_limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "elapsed_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "family",
+          "model",
+          "endpoint_hash",
+          "input_hash",
+          "prompt",
+          "sources",
+          "reserved_tokens",
+          "total_tokens",
+          "output_limit",
+          "elapsed_ms"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "commit",
+    "mode",
+    "prompt_versions",
+    "rounds",
+    "calls"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "question_id": "fictional-retry-delay",
+  "commit": "0000000000000000000000000000000000000000",
+  "review_ref": "fictional-review-format-example",
+  "manual_seconds": 60,
+  "expected": [
+    {"kind": "function", "name": "delay", "span": {"path": "retry.py", "start_line": 4, "end_line": 5}},
+    {"kind": "section", "name": "Retry policy", "span": {"path": "docs/retry.md", "start_line": 3, "end_line": 4}}
+  ]
+}

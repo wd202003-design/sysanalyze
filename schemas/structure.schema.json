@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysanalyze.local/schemas/structure.schema.json",
+  "title": "Evidence-backed structure of a committed repository",
+  "type": "object",
+  "required": ["schema_version", "commit", "producer", "nodes", "edges", "warnings"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$", "maxLength": 40 },
+    "producer": {
+      "$ref": "common.schema.json#/$defs/producer",
+      "additionalProperties": false,
+      "properties": { "name": { "$ref": "#/$defs/text" }, "version": { "$ref": "#/$defs/text" } }
+    },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+    "warnings": { "type": "array", "items": { "$ref": "#/$defs/warning" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "path": {
+      "$ref": "common.schema.json#/$defs/relpath",
+      "description": "Canonical POSIX path relative to the analyzed repository root. Empty and dot segments are forbidden."
+    },
+    "span": {
+      "$ref": "common.schema.json#/$defs/span",
+      "properties": { "path": { "$ref": "#/$defs/path" } }
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "kind", "name", "span"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/text" },
+        "kind": { "enum": ["file", "module", "class", "function", "section"] },
+        "name": { "type": "string", "minLength": 1 },
+        "span": { "$ref": "#/$defs/span" }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["source", "target", "kind", "confidence", "span"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "$ref": "#/$defs/text" },
+        "target": { "$ref": "#/$defs/text" },
+        "kind": { "enum": ["contains", "calls"] },
+        "confidence": { "$ref": "common.schema.json#/$defs/confidence" },
+        "span": { "$ref": "#/$defs/span" }
+      }
+    },
+    "warning": {
+      "type": "object",
+      "required": ["path", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "reason": { "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysanalyze.local/schemas/domain_sample.schema.json",
+  "title": "Reviewed supervision for code-kind classification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task", "repo_id", "commit", "evidence", "label", "rationale", "review_ref", "usage_ref", "split"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "task": { "const": "code_kind" },
+    "repo_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$", "description": "Stable corpus grouping key shared by mirrors of the same repository." },
+    "commit": { "$ref": "common.schema.json#/$defs/commit", "minLength": 40 },
+    "evidence": {
+      "$ref": "common.schema.json#/$defs/span",
+      "properties": {
+        "path": { "pattern": "^(?!\\.(?:/|$))(?!.*(?:/\\.(?:/|$)|//|/$)).+$", "description": "Canonical repository-relative Git path to a file." }
+      }
+    },
+    "label": { "$ref": "kb_entry.schema.json#/properties/code_kind" },
+    "rationale": { "type": "string", "pattern": "\\S" },
+    "review_ref": { "type": "string", "pattern": "\\S", "description": "Reference to the human adjudication record." },
+    "usage_ref": { "type": "string", "pattern": "\\S", "description": "Reference to the record authorizing the intended data use." },
+    "split": { "enum": ["train", "validation", "test"] }
+  }
+}

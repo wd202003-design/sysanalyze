@@ -1,0 +1,36 @@
+name: Python checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.21"
+      - name: Install Graphviz on Linux
+        if: runner.os == 'Linux'
+        run: command -v dot || (sudo apt-get update && sudo apt-get install -y graphviz)
+      - name: Install Graphviz on macOS
+        if: runner.os == 'macOS'
+        run: command -v dot || brew install graphviz
+      - run: uv python install
+      - run: uv sync --locked --no-editable
+      - run: uv run --locked --no-sync ruff format --check .
+      - run: uv run --locked --no-sync ruff check .
+      - run: uv run --locked --no-sync mypy
+      - run: uv run --locked --no-sync python validate.py
+      - run: uv run --locked --no-sync pytest
+      - name: Check installed CLI and packaged schemas outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          "$GITHUB_WORKSPACE/.venv/bin/sysanalyze" schema validate "$GITHUB_WORKSPACE/examples/manifest.example.json"

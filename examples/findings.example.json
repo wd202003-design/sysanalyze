@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run-20261120T030000Z-a1b2c3",
+  "commit": "0000000000000000000000000000000000000000",
+  "goal": "learn",
+  "section": "反馈机制与系统角色",
+  "producer": {
+    "name": "sysanalyze-findings",
+    "version": "1.0"
+  },
+  "findings": [
+    {
+      "loop_id": "L001",
+      "statement": "Failures open the breaker, which rejects requests and relieves the downstream.",
+      "detail": "sensor · failure counter；controller · breaker state machine；actuator · request gate；plant · downstream service load",
+      "evidence": [
+        {
+          "kind": "code",
+          "span": {
+            "path": "pkg/cb/breaker.go",
+            "start_line": 12,
+            "end_line": 88
+          },
+          "note": "whole state machine"
+        },
+        {
+          "kind": "code",
+          "span": {
+            "path": "pkg/cb/breaker.go",
+            "start_line": 44,
+            "end_line": 48
+          },
+          "note": "OnError() increments failures"
+        },
+        {
+          "kind": "code",
+          "span": {
+            "path": "pkg/cb/breaker.go",
+            "start_line": 60,
+            "end_line": 66
+          },
+          "note": "threshold comparison"
+        },
+        {
+          "kind": "code",
+          "span": {
+            "path": "pkg/cb/breaker.go",
+            "start_line": 22,
+            "end_line": 28
+          },
+          "note": "Allow() returns ErrOpen when open"
+        },
+        {
+          "kind": "code",
+          "span": {
+            "path": "pkg/cb/breaker.go",
+            "start_line": 22,
+            "end_line": 28
+          },
+          "note": "request not forwarded"
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}

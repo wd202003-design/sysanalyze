@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run-20261120T030000Z-a1b2c3",
+  "commit": "0000000000000000000000000000000000000000",
+  "producer": {
+    "name": "sysanalyze-symbol-score",
+    "version": "1.0"
+  },
+  "symbols": [
+    {
+      "symbol": "delay",
+      "span": {
+        "path": "retry.py",
+        "start_line": 3,
+        "end_line": 6
+      },
+      "signals": {
+        "loop_member": 0,
+        "stock_write": 0,
+        "boundary": 0,
+        "call_degree": 1
+      },
+      "score": 1
+    }
+  ]
+}

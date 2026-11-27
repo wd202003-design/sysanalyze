@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysanalyze.local/schemas/common.schema.json",
+  "title": "Common definitions",
+  "$defs": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "run_id": { "type": "string", "pattern": "^run-[0-9]{8}T[0-9]{6}Z-[a-z0-9]{6}$" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "confidence": { "enum": ["high", "medium", "low", "speculative"] },
+    "language": { "enum": ["java", "c", "cpp", "python", "go", "lua", "perl", "other"] },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "relpath": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$",
+      "description": "Relative path, no leading slash, no '..' segments."
+    },
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "span": {
+      "type": "object",
+      "required": ["path", "start_line", "end_line"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "$ref": "#/$defs/relpath" },
+        "start_line": { "type": "integer", "minimum": 1 },
+        "end_line": { "type": "integer", "minimum": 1 },
+        "symbol": { "type": "string" }
+      }
+    },
+    "repo": {
+      "type": "object",
+      "required": ["commit", "languages"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "url": { "type": "string" },
+        "commit": { "$ref": "#/$defs/commit" },
+        "languages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/language" } }
+      }
+    },
+    "repo_v2": {
+      "type": "object",
+      "required": ["commit", "languages"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/repo/properties/name" },
+        "url": { "$ref": "#/$defs/repo/properties/url" },
+        "commit": { "$ref": "#/$defs/commit" },
+        "languages": {
+          "type": "array", "minItems": 1,
+          "items": { "anyOf": [{ "$ref": "#/$defs/language" }, { "const": "typescript" }] }
+        }
+      }
+    },
+    "producer": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "model": { "type": "string", "description": "LLM identifier, if any LLM contributed." },
+        "prompt_versions": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["kind", "note"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["code", "config", "git", "tool_output", "doc", "runtime_trace"] },
+        "span": { "$ref": "#/$defs/span" },
+        "tool": {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string" },
+            "version": { "type": "string" },
+            "output_ref": { "$ref": "#/$defs/relpath" }
+          }
+        },
+        "commit": { "$ref": "#/$defs/commit" },
+        "note": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "enum": ["code", "config"] } }, "required": ["kind"] },
+          "then": { "required": ["span"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "git" } }, "required": ["kind"] },
+          "then": { "required": ["commit"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "tool_output" } }, "required": ["kind"] },
+          "then": { "required": ["tool"] }
+        }
+      ]
+    }
+  }
+}

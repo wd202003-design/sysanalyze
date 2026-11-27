@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysanalyze.local/schemas/loops.schema.json",
+  "title": "System model: feedback loops, gaps, archetypes",
+  "description": "Each loop entry is ONE simple directed cycle: links are exactly the cycle's edges, each element has in-degree = out-degree = 1. Side influences are modelled as separate loops. Loop type must equal parity of '-' links (odd = B, even = R); this is checked by validate.py, not by JSON Schema.",
+  "type": "object",
+  "required": ["schema_version", "run_id", "repo", "generated_at", "producer", "loops"],
+  "additionalProperties": false,
+  "allOf": [{
+    "if": { "properties": { "schema_version": { "const": "2.0" } } },
+    "then": { "properties": { "repo": { "$ref": "common.schema.json#/$defs/repo_v2" } } },
+    "else": { "properties": { "repo": { "$ref": "common.schema.json#/$defs/repo" } } }
+  }],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/schema_version" },
+    "run_id": { "$ref": "common.schema.json#/$defs/run_id" },
+    "repo": { "type": "object" },
+    "generated_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "graph_ref": { "$ref": "common.schema.json#/$defs/relpath" },
+    "producer": { "$ref": "common.schema.json#/$defs/producer" },
+    "loops": { "type": "array", "items": { "$ref": "#/$defs/loop" } },
+    "gaps": { "type": "array", "items": { "$ref": "#/$defs/gap" } },
+    "archetypes": { "type": "array", "items": { "$ref": "#/$defs/archetype" } }
+  },
+  "$defs": {
+    "loop_id": { "type": "string", "pattern": "^L[0-9]{3,}$" },
+    "element": {
+      "type": "object",
+      "required": ["id", "role", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^E[0-9]+$" },
+        "role": { "enum": ["sensor", "controller", "actuator", "plant", "stock", "delay", "boundary"] },
+        "name": { "type": "string", "minLength": 1 },
+        "node_ref": { "type": "string", "description": "Node id in the structure graph." },
+        "spans": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/span" } },
+        "description": { "type": "string" }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": ["id", "from", "to", "polarity", "mechanism", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^K[0-9]+$" },
+        "from": { "type": "string", "pattern": "^E[0-9]+$" },
+        "to": { "type": "string", "pattern": "^E[0-9]+$" },
+        "polarity": { "enum": ["+", "-"], "description": "'+' : more 'from' -> more 'to'. '-' : more 'from' -> less 'to'." },
+        "kind": { "enum": ["data", "control", "resource"] },
+        "mechanism": { "type": "string", "minLength": 1 },
+        "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/evidence" } }
+      }
+    },
+    "delay": {
+      "type": "object",
+      "required": ["link_id", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "link_id": { "type": "string", "pattern": "^K[0-9]+$" },
+        "kind": { "enum": ["timer", "backoff", "async_queue", "ttl", "batch", "human", "unknown"] },
+        "estimate": { "type": "string" },
+        "evidence": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/evidence" } }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": ["verifier", "round", "verdict", "checks"],
+      "additionalProperties": false,
+      "properties": {
+        "verifier": { "type": "string" },
+        "round": { "type": "integer", "minimum": 1 },
+        "verdict": { "enum": ["pass", "fail", "uncertain"] },
+        "checks": {
+          "type": "object",
+          "required": ["sensing", "decision", "actuation", "closes_on_source"],
+          "additionalProperties": false,
+          "properties": {
+            "sensing": { "type": "boolean", "description": "State change is actually read." },
+            "decision": { "type": "boolean", "description": "Read value influences a branch/parameter." },
+            "actuation": { "type": "boolean", "description": "Decision changes behaviour." },
+            "closes_on_source": { "type": "boolean", "description": "Behaviour change feeds back to the original state." }
+          }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "loop": {
+      "type": "object",
+      "required": ["id", "name", "type", "status", "pattern", "elements", "links", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/loop_id" },
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["R", "B"] },
+        "status": { "enum": ["candidate", "verified", "rejected", "speculative"] },
+        "pattern": {
+          "enum": ["retry-backoff", "rate-limit", "circuit-breaker", "reconcile-loop", "cache",
+                   "backpressure", "retry-storm", "event-loop", "autoscaler", "other"]
+        },
+        "description": { "type": "string" },
+        "elements": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/element" } },
+        "links": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/link" } },
+        "delays": { "type": "array", "items": { "$ref": "#/$defs/delay" } },
+        "confidence": { "$ref": "common.schema.json#/$defs/confidence" },
+        "evidence": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/evidence" } },
+        "verification": { "$ref": "#/$defs/verification" },
+        "human_review": {
+          "type": "object",
+          "required": ["decision", "reviewer", "at"],
+          "additionalProperties": false,
+          "properties": {
+            "decision": { "enum": ["accept", "reject", "edit"] },
+            "reviewer": { "type": "string" },
+            "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+            "note": { "type": "string" }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "verified" } }, "required": ["status"] },
+          "then": {
+            "required": ["evidence", "verification"],
+            "properties": {
+              "evidence": { "minItems": 1 },
+              "confidence": { "enum": ["high", "medium", "low"] },
+              "verification": {
+                "properties": {
+                  "verdict": { "const": "pass" },
+                  "checks": {
+                    "properties": {
+                      "sensing": { "const": true },
+                      "decision": { "const": true },
+                      "actuation": { "const": true },
+                      "closes_on_source": { "const": true }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "rejected" } }, "required": ["status"] },
+          "then": { "required": ["verification"], "properties": { "verification": { "properties": { "verdict": { "const": "fail" } } } } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "speculative" } }, "required": ["status"] },
+          "then": { "properties": { "confidence": { "enum": ["low", "speculative"] } } }
+        }
+      ]
+    },
+    "gap": {
+      "type": "object",
+      "required": ["id", "kind", "description", "severity", "confidence", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^G[0-9]{3,}$" },
+        "kind": { "enum": ["stock_without_control", "sensor_without_actuator", "excessive_delay", "no_backpressure", "unbounded_growth", "other"] },
+        "target": { "$ref": "common.schema.json#/$defs/span" },
+        "description": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["low", "medium", "high"] },
+        "confidence": { "$ref": "common.schema.json#/$defs/confidence" },
+        "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/evidence" } }
+      }
+    },
+    "archetype": {
+      "type": "object",
+      "required": ["id", "name", "loops", "rationale", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^A[0-9]{3,}$" },
+        "name": { "enum": ["limits-to-growth", "shifting-the-burden", "fixes-that-fail", "tragedy-of-the-commons", "escalation", "other"] },
+        "loops": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/loop_id" } },
+        "rationale": { "type": "string", "minLength": 1 },
+        "confidence": { "$ref": "common.schema.json#/$defs/confidence" }
+      }
+    }
+  }
+}

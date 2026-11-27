@@ -1,0 +1,392 @@
+{
+  "schema_version": "1.0",
+  "mode": "replay",
+  "participants": [
+    {
+      "family": "gpt",
+      "url": "https://example.invalid/v1/responses",
+      "model": "synthetic-review-v1",
+      "allowed_commits": [],
+      "approved_inputs": []
+    }
+  ],
+  "max_calls": 100,
+  "token_budget": 1000000,
+  "output_tokens": 512,
+  "responses": {
+    "beb3982b299cf8e4cec88d883e0f5c4e78b02a0184ce63d9b915492ba364850f": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"Shipped orders are ineligible for a refund.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": null, \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "dd5fa2ca1cd04453628eb8cddf78b5ef153680b4d5692718e19d4c5082bc02ed": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"fail\", \"support\": [], \"counter\": [\"S1\"]}"
+            }
+          ]
+        }
+      ]
+    },
+    "9b181fef2a6f013f65316605123c91e5c073a82444e94ebf58989b6f85e70a4a": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"Dispatch delegates an event to the handler registered under its kind.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": \"framework\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "649555d758136757ca74ef6ba1bbd3ec01cd32d02a355e595cf2dece4c78fe3d": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "8cbcbd247ec8e003c7c23a640ea232efa478d2122d1a1eaa80a8790f7940137e": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"Median returns the upper middle element of the sorted nonempty sequence.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": \"algorithm\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "4f7a19e9b98c040e366931a05ba6be55b2ccae89b5c47748b1b4da76d4a83b4f": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "e0c095607fb71dea0a87152cee774ca3ce462937ae0da5184184109b470bfc2e": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"A shipped order has a zero refund. Other statuses receive the paid amount.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": \"business\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "880a169dff87987d1cf3a4783008f16af3d206fd1f882f0d7f014e63cfb1974b": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "8ea9fdf4594abba45942165d91de78e3f6539de590ec61ccf41e44d2c0391f29": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"Shipped orders receive a zero refund.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": \"business\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "48fb2f72e18ac64a58caf465693e1cf5093c4e76546f8b1f7708e8b4df38d8fe": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "03c5aa5b61f05e7643a29a08103efedc175b44cb9c9dfee973cc23d59b76ab9d": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"Return the greater of two input values.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": \"algorithm\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "0b2fcaaacf79392dedea994eb34d262e12243a0667ad2e10100fd35e2c197ac0": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "f8df078adcdaaa73f71ab0286f3d137b0c7dbfe514be8b77dc3cb6033aca0ca8": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"Invoke the handler registered for the event key.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": \"framework\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "d1c041db7a8c614034be22eca86435fb93aab85852732e21079bdd645acbac9d": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "24709ee494bfc2ecbee188d4e36f55b35b5a33651171e1c102fe24915ce1258b": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"Shipped orders receive a zero refund.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": \"business\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "3a6b2527817fc8350f222d2b39c55a9a5a7b4b6fbd2e506b7093dbd7fe5a7091": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "47bdc2524e825563ba137854b215596e59b13003b76cc4d174547e76c139a480": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"Return the greater of two input values.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": \"algorithm\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "cd3e1e7e87556b1eb8acc196d24305e90b589ab547793886384e9e6d179b96d0": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "4e653d309d297fff123e9ecda1ac2a0729d9e36f82dcba662d85368d4d5c29b3": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"Invoke the handler registered for the event key.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": \"framework\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "bad3ef7aad73b3ec4acc096f6b3c1740e9ba3365ea5c5534ac6ff627aa91aeef": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "cb7c0e7dc29b2f83c69541aad8b4ab2fb2b6caef93e9caf666bb65e63c66a0f9": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"Shipped orders receive a zero refund.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": \"business\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "3432d024f7d55857cc6f58e7abc0316d1fd2a1c9a3b430cdb56457f703db8018": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

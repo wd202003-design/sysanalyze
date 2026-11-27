@@ -1,0 +1,482 @@
+{
+  "slices": {
+    "kb-0002": {
+      "language": "python",
+      "span": {
+        "path": "orders.py",
+        "start_line": 13,
+        "end_line": 14,
+        "symbol": "dispatch"
+      },
+      "license": "MIT",
+      "license_files": {},
+      "ast_hash": "sha256:f332758774e8288a4737cb76f894d84900250ba2d6476ed9161c001ecfded6d6",
+      "text": "def dispatch(handlers, event):\n    return handlers[event.kind](event)",
+      "references": [
+        "attribute:kind"
+      ],
+      "helpers": [],
+      "closure": "unverified",
+      "normalizer": "sysanalyze-symbol-v1"
+    },
+    "kb-0003": {
+      "language": "python",
+      "span": {
+        "path": "orders.py",
+        "start_line": 8,
+        "end_line": 10,
+        "symbol": "median"
+      },
+      "license": "MIT",
+      "license_files": {},
+      "ast_hash": "sha256:b424e5c9c1aa4c8fd6db41e7eda8ede443bc43350a675669fe0e7b414d5c295b",
+      "text": "def median(values):\n    ordered = sorted(values)\n    return ordered[len(ordered) // 2]",
+      "references": [],
+      "helpers": [],
+      "closure": "unverified",
+      "normalizer": "sysanalyze-symbol-v1"
+    },
+    "kb-0004": {
+      "language": "python",
+      "span": {
+        "path": "orders.py",
+        "start_line": 2,
+        "end_line": 5,
+        "symbol": "refund"
+      },
+      "license": "MIT",
+      "license_files": {},
+      "ast_hash": "sha256:6ade04b71771edda39d6b101948179bf048f9edaafe0c8a126266ce9d0a703a3",
+      "text": "def refund(status, paid):\n    if status == \"shipped\":\n        return 0\n    return paid",
+      "references": [],
+      "helpers": [],
+      "closure": "unverified",
+      "normalizer": "sysanalyze-symbol-v1"
+    }
+  },
+  "schema_version": "1.0",
+  "run_id": "run-20261120T030000Z-a1b2c3",
+  "commit": "18e999a349eb037134a3c83879e0805ddc186fce",
+  "parents": [],
+  "proposal": {
+    "schema_version": "1.0",
+    "commit": "18e999a349eb037134a3c83879e0805ddc186fce",
+    "repository": "fixtures/orders",
+    "previous": null,
+    "producer": {
+      "name": "sysanalyze-knowledge",
+      "version": "1.0",
+      "model": "synthetic-review-v1",
+      "prompt_versions": {
+        "knowledge": "1.0",
+        "knowledge_verifier": "1.0"
+      }
+    },
+    "items": [
+      {
+        "id": "kb-0001",
+        "kind": "specification",
+        "statement": "Shipped orders are ineligible for a refund.",
+        "scope": "Fixture order service",
+        "exceptions": [],
+        "evidence": [
+          {
+            "kind": "doc",
+            "span": {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 2
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        ],
+        "counterevidence": [],
+        "topics": [
+          "orders"
+        ],
+        "confidence": "low"
+      },
+      {
+        "id": "kb-0002",
+        "kind": "architecture",
+        "statement": "Dispatch delegates an event to the handler registered under its kind.",
+        "scope": "Fixture order service",
+        "exceptions": [],
+        "evidence": [
+          {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 13,
+              "end_line": 14,
+              "symbol": "dispatch"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        ],
+        "counterevidence": [],
+        "topics": [
+          "orders"
+        ],
+        "confidence": "low",
+        "code": {
+          "code_kind": "framework",
+          "role": "other",
+          "patterns": [],
+          "reuse_level": "copy",
+          "citation": 0
+        }
+      },
+      {
+        "id": "kb-0003",
+        "kind": "algorithm",
+        "statement": "Median returns the upper middle element of the sorted nonempty sequence.",
+        "scope": "Fixture order service",
+        "exceptions": [],
+        "evidence": [
+          {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 8,
+              "end_line": 10,
+              "symbol": "median"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        ],
+        "counterevidence": [],
+        "topics": [
+          "orders"
+        ],
+        "confidence": "low",
+        "code": {
+          "code_kind": "algorithm",
+          "role": "other",
+          "patterns": [],
+          "reuse_level": "copy",
+          "citation": 0
+        }
+      },
+      {
+        "id": "kb-0004",
+        "kind": "business",
+        "statement": "A shipped order has a zero refund. Other statuses receive the paid amount.",
+        "scope": "Fixture order service",
+        "exceptions": [],
+        "evidence": [
+          {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 2,
+              "end_line": 5,
+              "symbol": "refund"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        ],
+        "counterevidence": [],
+        "topics": [
+          "orders"
+        ],
+        "confidence": "low",
+        "code": {
+          "code_kind": "business",
+          "role": "other",
+          "patterns": [],
+          "reuse_level": "copy",
+          "citation": 0
+        }
+      }
+    ]
+  },
+  "blobs": {
+    "README.md": "sha256:155888203a73971e61eb61a68717d7596fc78243d2904a0f43b6ce2a0213fbf2",
+    "orders.py": "sha256:f5638d9b7b0df03578bfd441fd7bc5ec2efda846cf032237192b6e1ffb3f1f15"
+  },
+  "assessment": {
+    "mode": "replay",
+    "opinions": {
+      "kb-0001": {
+        "eligible": true,
+        "extraction": {
+          "statement": "Shipped orders are ineligible for a refund.",
+          "scope": "Fixture order service",
+          "exceptions": [],
+          "code_kind": null,
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "verification": {
+          "verdict": "pass",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "sources": {
+          "S1": {
+            "kind": "doc",
+            "span": {
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 2
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        }
+      },
+      "kb-0002": {
+        "eligible": true,
+        "extraction": {
+          "statement": "Dispatch delegates an event to the handler registered under its kind.",
+          "scope": "Fixture order service",
+          "exceptions": [],
+          "code_kind": "framework",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "verification": {
+          "verdict": "pass",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "sources": {
+          "S1": {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 13,
+              "end_line": 14,
+              "symbol": "dispatch"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        }
+      },
+      "kb-0003": {
+        "eligible": true,
+        "extraction": {
+          "statement": "Median returns the upper middle element of the sorted nonempty sequence.",
+          "scope": "Fixture order service",
+          "exceptions": [],
+          "code_kind": "algorithm",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "verification": {
+          "verdict": "pass",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "sources": {
+          "S1": {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 8,
+              "end_line": 10,
+              "symbol": "median"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        }
+      },
+      "kb-0004": {
+        "eligible": true,
+        "extraction": {
+          "statement": "A shipped order has a zero refund. Other statuses receive the paid amount.",
+          "scope": "Fixture order service",
+          "exceptions": [],
+          "code_kind": "business",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "verification": {
+          "verdict": "pass",
+          "support": [
+            "S1"
+          ],
+          "counter": []
+        },
+        "sources": {
+          "S1": {
+            "kind": "code",
+            "span": {
+              "path": "orders.py",
+              "start_line": 2,
+              "end_line": 5,
+              "symbol": "refund"
+            },
+            "note": "Pinned synthetic acceptance case."
+          }
+        }
+      }
+    },
+    "calls": [
+      {
+        "family": "gpt",
+        "model": "synthetic-review-v1",
+        "endpoint_hash": "1497f8d14d63e7aaa22cadfb0115b7527d02c4cafaf030fbea7b27d02430a186",
+        "input_hash": "e5a6e124300e56ae04ccaf9b7a1828b552b5f8e1fc3d94a2a977d11479549c88",
+        "prompt": "knowledge-1.0",
+        "sources": [
+          {
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 2
+          }
+        ],
+        "reserved_tokens": 1656,
+        "total_tokens": 32,
+        "output_limit": 512,
+        "elapsed_ms": 0
+      },
+      {
+        "family": "gpt",
+        "model": "synthetic-review-v1",
+        "endpoint_hash": "1497f8d14d63e7aaa22cadfb0115b7527d02c4cafaf030fbea7b27d02430a186",
+        "input_hash": "01d2d6b19f404f548361e49950daec722aa5fbb79ccacef10bf7402703c1e823",
+        "prompt": "knowledge_verifier-1.0",
+        "sources": [
+          {
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 2
+          }
+        ],
+        "reserved_tokens": 1799,
+        "total_tokens": 32,
+        "output_limit": 512,
+        "elapsed_ms": 0
+      },
+      {
+        "family": "gpt",
+        "model": "synthetic-review-v1",
+        "endpoint_hash": "1497f8d14d63e7aaa22cadfb0115b7527d02c4cafaf030fbea7b27d02430a186",
+        "input_hash": "c7c42f680e50e6edc7429e8985d4a62d095211b3b6a3e854aa500274c146edb5",
+        "prompt": "knowledge-1.0",
+        "sources": [
+          {
+            "path": "orders.py",
+            "start_line": 13,
+            "end_line": 14,
+            "symbol": "dispatch"
+          }
+        ],
+        "reserved_tokens": 1689,
+        "total_tokens": 32,
+        "output_limit": 512,
+        "elapsed_ms": 0
+      },
+      {
+        "family": "gpt",
+        "model": "synthetic-review-v1",
+        "endpoint_hash": "1497f8d14d63e7aaa22cadfb0115b7527d02c4cafaf030fbea7b27d02430a186",
+        "input_hash": "ceb16bd32c17a18b51c7a91dca91679fd056653206f8f64dc885f4d0614ff33a",
+        "prompt": "knowledge_verifier-1.0",
+        "sources": [
+          {
+            "path": "orders.py",
+            "start_line": 13,
+            "end_line": 14,
+            "symbol": "dispatch"
+          }
+        ],
+        "reserved_tokens": 1867,
+        "total_tokens": 32,
+        "output_limit": 512,
+        "elapsed_ms": 0
+      },
+      {
+        "family": "gpt",
+        "model": "synthetic-review-v1",
+        "endpoint_hash": "1497f8d14d63e7aaa22cadfb0115b7527d02c4cafaf030fbea7b27d02430a186",
+        "input_hash": "7813be97202ba1643ec07ed4cec5c2544dbe5917d444f435d2f9006fa2b9ea4c",
+        "prompt": "knowledge-1.0",
+        "sources": [
+          {
+            "path": "orders.py",
+            "start_line": 8,
+            "end_line": 10,
+            "symbol": "median"
+          }
+        ],
+        "reserved_tokens": 1702,
+        "total_tokens": 32,
+        "output_limit": 512,
+        "elapsed_ms": 0
+      },
+      {
+        "family": "gpt",
+        "model": "synthetic-review-v1",
+        "endpoint_hash": "1497f8d14d63e7aaa22cadfb0115b7527d02c4cafaf030fbea7b27d02430a186",
+        "input_hash": "3bce20dc9baaa62b97c5cff2f977ceaec5cbfaa6d1da36f7e87b14bb0aa868b8",
+        "prompt": "knowledge_verifier-1.0",
+        "sources": [
+          {
+            "path": "orders.py",
+            "start_line": 8,
+            "end_line": 10,
+            "symbol": "median"
+          }
+        ],
+        "reserved_tokens": 1883,
+        "total_tokens": 32,
+        "output_limit": 512,
+        "elapsed_ms": 0
+      },
+      {
+        "family": "gpt",
+        "model": "synthetic-review-v1",
+        "endpoint_hash": "1497f8d14d63e7aaa22cadfb0115b7527d02c4cafaf030fbea7b27d02430a186",
+        "input_hash": "1bbc55c430c58b372ba69de3c03bff629aeac94884192f366cfce065ef9f171b",
+        "prompt": "knowledge-1.0",
+        "sources": [
+          {
+            "path": "orders.py",
+            "start_line": 2,
+            "end_line": 5,
+            "symbol": "refund"
+          }
+        ],
+        "reserved_tokens": 1708,
+        "total_tokens": 32,
+        "output_limit": 512,
+        "elapsed_ms": 0
+      },
+      {
+        "family": "gpt",
+        "model": "synthetic-review-v1",
+        "endpoint_hash": "1497f8d14d63e7aaa22cadfb0115b7527d02c4cafaf030fbea7b27d02430a186",
+        "input_hash": "894c937bab4a396b7a803aa2c95fc22482c9d12fc40102ce463183580b06de93",
+        "prompt": "knowledge_verifier-1.0",
+        "sources": [
+          {
+            "path": "orders.py",
+            "start_line": 2,
+            "end_line": 5,
+            "symbol": "refund"
+          }
+        ],
+        "reserved_tokens": 1890,
+        "total_tokens": 32,
+        "output_limit": 512,
+        "elapsed_ms": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysanalyze.local/schemas/knowledge.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,199}$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "previous": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "common.schema.json#/$defs/run_id"
+        }
+      ]
+    },
+    "producer": {
+      "$ref": "common.schema.json#/$defs/producer"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "repository",
+    "commit",
+    "previous",
+    "producer",
+    "items"
+  ],
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^kb-[0-9]{4,}$"
+        },
+        "kind": {
+          "enum": [
+            "specification",
+            "architecture",
+            "algorithm",
+            "business"
+          ]
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "confidence": {
+          "$ref": "common.schema.json#/$defs/confidence"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "doc",
+                  "code",
+                  "config"
+                ]
+              },
+              "span": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "$ref": "common.schema.json#/$defs/relpath"
+                  },
+                  "start_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "end_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "symbol": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "path",
+                  "start_line",
+                  "end_line"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "span",
+              "note"
+            ]
+          },
+          "minItems": 1
+        },
+        "counterevidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "doc",
+                  "code",
+                  "config"
+                ]
+              },
+              "span": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "$ref": "common.schema.json#/$defs/relpath"
+                  },
+                  "start_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "end_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "symbol": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "path",
+                  "start_line",
+                  "end_line"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "span",
+              "note"
+            ]
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "code": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "citation": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "code_kind": {
+              "enum": [
+                "framework",
+                "algorithm",
+                "business"
+              ],
+              "description": "Primary responsibility of the extracted symbol, supported by evidence."
+            },
+            "role": {
+              "enum": [
+                "sensor",
+                "controller",
+                "actuator",
+                "stock_manager",
+                "boundary_gateway",
+                "transformer",
+                "other"
+              ]
+            },
+            "patterns": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "description": "Loop/design patterns, e.g. circuit-breaker, rate-limit, retry-backoff."
+            },
+            "reuse_level": {
+              "enum": [
+                "copy",
+                "adapt",
+                "reference"
+              ]
+            }
+          },
+          "required": [
+            "citation",
+            "code_kind",
+            "role",
+            "patterns",
+            "reuse_level"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "statement",
+        "scope",
+        "exceptions",
+        "confidence",
+        "evidence",
+        "counterevidence",
+        "topics"
+      ]
+    }
+  }
+}

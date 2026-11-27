@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "commit": "0000000000000000000000000000000000000000",
+  "producer": { "name": "fictional-example", "version": "1.0" },
+  "nodes": [
+    { "id": "mod", "kind": "module", "name": "retry.py", "span": { "path": "retry.py", "start_line": 1, "end_line": 7 } },
+    { "id": "fn", "kind": "function", "name": "delay", "span": { "path": "retry.py", "start_line": 3, "end_line": 6 } },
+    { "id": "doc", "kind": "file", "name": "docs/retry.md", "span": { "path": "docs/retry.md", "start_line": 1, "end_line": 5 } },
+    { "id": "sec", "kind": "section", "name": "Retry policy", "span": { "path": "docs/retry.md", "start_line": 1, "end_line": 5 } }
+  ],
+  "edges": [
+    { "source": "mod", "target": "fn", "kind": "contains", "confidence": "high", "span": { "path": "retry.py", "start_line": 3, "end_line": 6 } },
+    { "source": "doc", "target": "sec", "kind": "contains", "confidence": "high", "span": { "path": "docs/retry.md", "start_line": 1, "end_line": 5 } },
+    { "source": "mod", "target": "fn", "kind": "calls", "confidence": "low", "span": { "path": "retry.py", "start_line": 7, "end_line": 7 } }
+  ],
+  "warnings": [{ "path": "plugin.py", "reason": "unsupported_syntax" }]
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "2.0",
+  "run_id": "run-20261120T030000Z-a1b2c3",
+  "repo": {
+    "name": "example/portal",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": [
+      "typescript"
+    ]
+  },
+  "generated_at": "2026-11-20T03:10:00Z",
+  "producer": {
+    "name": "illustrative-static-rules",
+    "version": "1.0"
+  },
+  "loops": []
+}

@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "mode": "replay",
+  "participants": [
+    {
+      "family": "gpt",
+      "url": "https://example.invalid/v1/responses",
+      "model": "synthetic-review-v1",
+      "allowed_commits": [],
+      "approved_inputs": []
+    }
+  ],
+  "max_calls": 100,
+  "token_budget": 1000000,
+  "output_tokens": 512,
+  "responses": {
+    "766c2d5c35c8d2eaf33f8a6fbadf16f411c582dc88ad5a9ef2e12435ff168ca4": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"Shipped orders are ineligible for a refund.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": null, \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "d2614aed2cf53e99e21d75f1a02a16091ca27ba6fcdc921f2170c4d8c0971081": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "304956edd8e519c5e88f40d504ff64966be8dccaf97dab729e0259906b6bde1c": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"Dispatch delegates an event to the handler registered under its kind.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": \"framework\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "89ccbdc57756ec881cc64f9b2d54e5b91098ebe304bbe72c84e3e54415c04707": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "c172b906a69d87f37fdcd77d131fd2971ac6fe76dfd806b1eab415fc6a549ceb": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"Median returns the upper middle element of the sorted nonempty sequence.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": \"algorithm\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "a96bac7bdd12c66ffc83e0313f083be4d7175c143dc52b75b5ce4ea6b9cb05cb": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "17361e6180c97abc726cd127d74f9d41c47368ec1de283ab0a39d87e831e2757": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"statement\": \"A shipped order has a zero refund. Other statuses receive the paid amount.\", \"scope\": \"Fixture order service\", \"exceptions\": [], \"code_kind\": \"business\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    "d77681da70a0349976fc62fcc4268d519e45532202205552f82b4da2ef98bf21": {
+      "status": "completed",
+      "usage": {
+        "total_tokens": 32
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"verdict\": \"pass\", \"support\": [\"S1\"], \"counter\": []}"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

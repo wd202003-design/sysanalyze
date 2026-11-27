@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run-20261120T030000Z-a1b2c3",
+  "commit": "b126bf620b2915df6f8b80dbc100d9560ffacb31",
+  "mode": "replay",
+  "prompt_versions": {
+    "modeler": "1.0",
+    "verifier": "1.0"
+  },
+  "rounds": [
+    {
+      "comparison": "complete",
+      "evidence": [
+        {
+          "id": "S1",
+          "span": {
+            "end_line": 6,
+            "path": "cache.py",
+            "start_line": 6,
+            "symbol": "get"
+          }
+        },
+        {
+          "id": "S2",
+          "span": {
+            "end_line": 8,
+            "path": "cache.py",
+            "start_line": 8,
+            "symbol": "get"
+          }
+        },
+        {
+          "id": "S3",
+          "span": {
+            "end_line": 7,
+            "path": "cache.py",
+            "start_line": 7,
+            "symbol": "get"
+          }
+        },
+        {
+          "id": "S4",
+          "span": {
+            "end_line": 8,
+            "path": "cache.py",
+            "start_line": 5,
+            "symbol": "get"
+          }
+        }
+      ],
+      "failed": 0,
+      "input_hash": "60fd5e40a3ec98e922bad3eedbaf6e2beade92b733b935eaab9517bb494c76da",
+      "loop_id": "L001",
+      "opinions": [
+        {
+          "checks": {
+            "actuation": [
+              "S3"
+            ],
+            "closes_on_source": [
+              "S4"
+            ],
+            "decision": [
+              "S2"
+            ],
+            "sensing": [
+              "S1"
+            ]
+          },
+          "counterevidence": [],
+          "elapsed_ms": 1,
+          "endpoint_hash": "05808c78b31e902194e6683aadaef7a61c30b448b283f8e437613b204d7e2211",
+          "family": "gpt",
+          "model": "fixture-gpt",
+          "status": "ok",
+          "verdict": "pass"
+        },
+        {
+          "checks": {
+            "actuation": [
+              "S3"
+            ],
+            "closes_on_source": [
+              "S4"
+            ],
+            "decision": [
+              "S2"
+            ],
+            "sensing": [
+              "S1"
+            ]
+          },
+          "counterevidence": [],
+          "elapsed_ms": 1,
+          "endpoint_hash": "c8ff87428627fd0791aa32c0d604e34780323fda087f292bd7322fcb5bb5e3d4",
+          "family": "deepseek",
+          "model": "fixture-deepseek",
+          "status": "ok",
+          "verdict": "pass"
+        }
+      ],
+      "planned": 2,
+      "round": 1,
+      "valid": 2
+    }
+  ],
+  "calls": [
+    {
+      "elapsed_ms": 0,
+      "endpoint_hash": "05808c78b31e902194e6683aadaef7a61c30b448b283f8e437613b204d7e2211",
+      "family": "gpt",
+      "input_hash": "2542b28af15c0f03c3c52d7702cd03430932f3396839db4dd27ac21d2782070f",
+      "model": "fixture-gpt",
+      "output_limit": 768,
+      "prompt": "modeler-1.0",
+      "reserved_tokens": 3217,
+      "sources": [
+        {
+          "end_line": 6,
+          "path": "cache.py",
+          "start_line": 6,
+          "symbol": "get"
+        },
+        {
+          "end_line": 8,
+          "path": "cache.py",
+          "start_line": 8,
+          "symbol": "get"
+        },
+        {
+          "end_line": 7,
+          "path": "cache.py",
+          "start_line": 7,
+          "symbol": "get"
+        },
+        {
+          "end_line": 8,
+          "path": "cache.py",
+          "start_line": 5,
+          "symbol": "get"
+        },
+        {
+          "end_line": 2,
+          "path": "README.md",
+          "start_line": 2
+        },
+        {
+          "end_line": 3,
+          "path": "cache.py",
+          "start_line": 2
+        }
+      ],
+      "total_tokens": 210
+    }
+  ]
+}

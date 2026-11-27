@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysanalyze.local/schemas/evidence_gold.schema.json",
+  "title": "Human-reviewed evidence locations for one question at one commit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "question_id", "commit", "review_ref", "manual_seconds", "expected"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "question_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "commit": { "$ref": "common.schema.json#/$defs/commit", "minLength": 40, "maxLength": 40 },
+    "review_ref": { "type": "string", "pattern": "\\S" },
+    "manual_seconds": { "type": "integer", "minimum": 1 },
+    "expected": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["kind", "name", "span"],
+        "properties": {
+          "kind": { "enum": ["class", "function", "section"] },
+          "name": { "type": "string", "pattern": "\\S" },
+          "span": {
+            "type": "object", "additionalProperties": false,
+            "required": ["path", "start_line", "end_line"],
+            "properties": {
+              "path": { "$ref": "common.schema.json#/$defs/relpath" },
+              "start_line": { "type": "integer", "minimum": 1 },
+              "end_line": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

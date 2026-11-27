@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysanalyze.local/schemas/keycode.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "$ref": "common.schema.json#/$defs/run_id"
+    },
+    "commit": {
+      "$ref": "knowledge.schema.json#/properties/commit"
+    },
+    "producer": {
+      "$ref": "common.schema.json#/$defs/producer"
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "minLength": 1
+          },
+          "span": {
+            "$ref": "common.schema.json#/$defs/span"
+          },
+          "signals": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "loop_member": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "stock_write": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "boundary": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "call_degree": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "loop_member",
+              "stock_write",
+              "boundary",
+              "call_degree"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "symbol",
+          "span",
+          "signals",
+          "score"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "commit",
+    "producer",
+    "symbols"
+  ]
+}

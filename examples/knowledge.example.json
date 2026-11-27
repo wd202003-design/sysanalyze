@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "commit": "18e999a349eb037134a3c83879e0805ddc186fce",
+  "repository": "fixtures/orders",
+  "previous": null,
+  "producer": {
+    "name": "synthetic-cases",
+    "version": "1.0"
+  },
+  "items": [
+    {
+      "id": "kb-0001",
+      "kind": "specification",
+      "statement": "Shipped orders are ineligible for a refund.",
+      "scope": "Fixture order service",
+      "exceptions": [],
+      "evidence": [
+        {
+          "kind": "doc",
+          "span": {
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 2
+          },
+          "note": "Pinned synthetic acceptance case."
+        }
+      ],
+      "counterevidence": [],
+      "topics": [
+        "orders"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "kb-0002",
+      "kind": "architecture",
+      "statement": "Dispatch delegates an event to the handler registered under its kind.",
+      "scope": "Fixture order service",
+      "exceptions": [],
+      "evidence": [
+        {
+          "kind": "code",
+          "span": {
+            "path": "orders.py",
+            "start_line": 13,
+            "end_line": 14,
+            "symbol": "dispatch"
+          },
+          "note": "Pinned synthetic acceptance case."
+        }
+      ],
+      "counterevidence": [],
+      "topics": [
+        "orders"
+      ],
+      "confidence": "low",
+      "code": {
+        "code_kind": "framework",
+        "role": "other",
+        "patterns": [],
+        "reuse_level": "copy",
+        "citation": 0
+      }
+    },
+    {
+      "id": "kb-0003",
+      "kind": "algorithm",
+      "statement": "Median returns the upper middle element of the sorted nonempty sequence.",
+      "scope": "Fixture order service",
+      "exceptions": [],
+      "evidence": [
+        {
+          "kind": "code",
+          "span": {
+            "path": "orders.py",
+            "start_line": 8,
+            "end_line": 10,
+            "symbol": "median"
+          },
+          "note": "Pinned synthetic acceptance case."
+        }
+      ],
+      "counterevidence": [],
+      "topics": [
+        "orders"
+      ],
+      "confidence": "low",
+      "code": {
+        "code_kind": "algorithm",
+        "role": "other",
+        "patterns": [],
+        "reuse_level": "copy",
+        "citation": 0
+      }
+    },
+    {
+      "id": "kb-0004",
+      "kind": "business",
+      "statement": "A shipped order has a zero refund. Other statuses receive the paid amount.",
+      "scope": "Fixture order service",
+      "exceptions": [],
+      "evidence": [
+        {
+          "kind": "code",
+          "span": {
+            "path": "orders.py",
+            "start_line": 2,
+            "end_line": 5,
+            "symbol": "refund"
+          },
+          "note": "Pinned synthetic acceptance case."
+        }
+      ],
+      "counterevidence": [],
+      "topics": [
+        "orders"
+      ],
+      "confidence": "low",
+      "code": {
+        "code_kind": "business",
+        "role": "other",
+        "patterns": [],
+        "reuse_level": "copy",
+        "citation": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysanalyze.local/schemas/events.schema.json",
+  "title": "Run event (one JSON object per line in events.jsonl)",
+  "type": "object",
+  "required": ["schema_version", "run_id", "seq", "ts", "type"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/schema_version" },
+    "run_id": { "$ref": "common.schema.json#/$defs/run_id" },
+    "seq": { "type": "integer", "minimum": 0, "description": "Strictly increasing per run; consumers resume with --since-seq." },
+    "ts": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "type": {
+      "enum": ["run_started", "stage_started", "stage_progress", "stage_done",
+               "interrupt", "resumed", "warning", "error", "run_done"]
+    },
+    "stage": { "$ref": "#/$defs/stage" },
+    "payload": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "enum": ["stage_started", "stage_progress", "stage_done", "error"] } }, "required": ["type"] },
+      "then": { "required": ["stage"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "stage_progress" } }, "required": ["type"] },
+      "then": { "required": ["payload"], "properties": { "payload": { "$ref": "#/$defs/payload_progress" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "stage_done" } }, "required": ["type"] },
+      "then": { "required": ["payload"], "properties": { "payload": { "$ref": "#/$defs/payload_stage_done" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "interrupt" } }, "required": ["type"] },
+      "then": { "required": ["payload"], "properties": { "payload": { "$ref": "#/$defs/payload_interrupt" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "resumed" } }, "required": ["type"] },
+      "then": { "required": ["payload"], "properties": { "payload": { "$ref": "#/$defs/payload_resumed" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "warning" } }, "required": ["type"] },
+      "then": { "required": ["payload"], "properties": { "payload": { "$ref": "#/$defs/payload_warning" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "error" } }, "required": ["type"] },
+      "then": { "required": ["payload"], "properties": { "payload": { "$ref": "#/$defs/payload_error" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "run_done" } }, "required": ["type"] },
+      "then": { "required": ["payload"], "properties": { "payload": { "$ref": "#/$defs/payload_run_done" } } }
+    }
+  ],
+  "$defs": {
+    "stage": {
+      "enum": ["scan_boundary", "build_graph", "evolution", "complexity", "model_systems",
+               "verify_loops", "render_cld", "draw_conclusions", "extract_keycode",
+               "slice_closure", "store_to_kb"]
+    },
+    "payload_progress": {
+      "type": "object",
+      "required": ["message"],
+      "additionalProperties": false,
+      "properties": {
+        "message": { "type": "string" },
+        "done": { "type": "integer", "minimum": 0 },
+        "total": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "payload_stage_done": {
+      "type": "object",
+      "required": ["artifacts", "duration_ms"],
+      "additionalProperties": false,
+      "properties": {
+        "artifacts": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/relpath" } },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "summary": { "type": "string" }
+      }
+    },
+    "payload_interrupt": {
+      "type": "object",
+      "required": ["interrupt_id", "kind", "prompt", "options"],
+      "additionalProperties": false,
+      "properties": {
+        "interrupt_id": { "type": "string", "pattern": "^int-[0-9]{3,}$" },
+        "kind": { "enum": ["confirm_loops", "confirm_kb_reuse", "provide_input", "other"] },
+        "prompt": { "type": "string", "minLength": 1 },
+        "items": {
+          "type": "array",
+          "description": "Items to decide on (loop ids, kb candidate ids). Resume decisions refer to these item_ids.",
+          "items": { "type": "string" }
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": { "id": { "enum": ["accept", "reject", "edit", "defer"] }, "label": { "type": "string" } }
+          }
+        },
+        "artifact_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/relpath" } }
+      }
+    },
+    "payload_resumed": {
+      "type": "object",
+      "required": ["interrupt_id"],
+      "additionalProperties": false,
+      "properties": { "interrupt_id": { "type": "string", "pattern": "^int-[0-9]{3,}$" }, "decided_by": { "type": "string" } }
+    },
+    "payload_warning": {
+      "type": "object",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": { "code": { "type": "string", "pattern": "^W_[A-Z_]+$" }, "message": { "type": "string" }, "stage": { "$ref": "#/$defs/stage" } }
+    },
+    "payload_error": {
+      "type": "object",
+      "required": ["code", "message", "retryable"],
+      "additionalProperties": false,
+      "properties": { "code": { "type": "string", "pattern": "^E_[A-Z_]+$" }, "message": { "type": "string" }, "retryable": { "type": "boolean" }, "detail_ref": { "$ref": "common.schema.json#/$defs/relpath" } }
+    },
+    "payload_run_done": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["done", "failed", "cancelled"] },
+        "artifacts": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/relpath" } }
+      }
+    }
+  }
+}
