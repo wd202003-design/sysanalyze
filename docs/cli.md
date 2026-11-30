@@ -1,4 +1,4 @@
-# sysanalyze CLI 与协议契约 (v1.3 草案 · 2026-11-24)
+# sysanalyze CLI 与协议契约 (v1.4 草案 · 2026-11-27)
 
 适配层(CLI / pi 扩展 / CI)只依赖本文件与 `schemas/`,不得依赖内核内部代码。
 
@@ -10,6 +10,7 @@
   生产者写入自己的版本,消费者按主版本校验,遇未知字段按 schema 严格拒绝并提示升级。
 - 任何结论、回路、知识库条目必须带 `evidence`,无证据降级为 `speculative` 或不输出。
 - 自 v1.3 起,命令与阶段表增加「当前状态」列;状态变化须同步本页,不得以未实现能力作为适配层依赖。
+- 自 v1.4 起,宿主适配层只读 CLI 输出;只读 MCP 服务不生成分析、不写运行目录(ADR-017)。
 
 ## 2. 命令
 
@@ -172,14 +173,17 @@ render_cld, draw_conclusions, extract_keycode, slice_closure, store_to_kb`。
 警告(`W_*`):`W_LOW_CONFIDENCE_GRAPH`(Lua/Perl 或动态特性)、`W_LICENSE_UNKNOWN`、
 `W_PARTIAL_BUILD`（T-091：Go/JDK 缺失时按文件告警并提示安装；保留已核对的路径、行区间和 blob 摘要，不生成该文件的切片或代码条目）、`W_NO_EVIDENCE_DROPPED`(无证据的回路已丢弃)。
 
-## 7. 与 LangGraph、pi 的映射
+## 7. 与 LangGraph、宿主适配的映射
 
-| 契约概念 | LangGraph 侧 | pi 扩展侧 |
+| 契约概念 | LangGraph 侧 | 宿主适配侧 |
 |---|---|---|
-| run_id | `thread_id` | 工具返回值中保存 |
-| 阶段事件 | 节点开始/结束时写 `events.jsonl` | 读取并转发为进度提示 |
-| `interrupt` | 图中断点,恢复时注入 decision | 确认界面 → 写 decision → `resume` |
-| artifacts | 状态只存路径与 sha256 | `show` / `kb get` 读取后交给 LLM |
+| run_id | `thread_id` | MCP 工具参数或资源路径;skills 模板原样传递 |
+| 阶段事件 | 节点开始/结束时写 `events.jsonl` | 只读 MCP `events` 与 skills 进度提示;断线按 seq 续读 |
+| `interrupt` | 图中断点,恢复时注入 decision | skills 展示确认并调用 CLI `resume`;MCP 只读,不写 decision |
+| artifacts | 状态只存路径与 sha256 | 只读 `show` / `kb get`;不得写入运行目录 |
+| 新鲜度 | manifest 的 commit | 与仓库 HEAD 比较后返回 `fresh`/`dirty`/`stale`/`unknown` |
+
+MCP 服务只读,不生成分析、不写运行目录;分析入口仍为 CLI。宿主只获得产物目录的只读视图。pi 是首个宿主;T-050 至 T-054 验收 pi 一致性,通用层见 T-098、T-100。
 
 ## 8. Schema 之外的语义校验
 
