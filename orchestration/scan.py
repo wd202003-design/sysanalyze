@@ -365,9 +365,7 @@ def cited_blobs(
         if item[2] <= 2 * 1024**2:
             bounded.append(item)
         elif reject_oversized:
-            raise ScanError(
-                "E_BUDGET_EXCEEDED", "A cited blob exceeds 2 MiB.", 20, retryable=False
-            )
+            raise ScanError("E_BUDGET_EXCEEDED", "A cited blob exceeds 2 MiB.", 20, retryable=False)
     if sum(item[2] for item in bounded) > 128 * 1024**2:
         raise ScanError("E_BUDGET_EXCEEDED", "Cited blobs exceed budget.", 20, retryable=False)
     return dict(_sources(repo, bounded))
