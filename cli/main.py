@@ -13,7 +13,7 @@ from core.evidence_lookup import EvidenceLookupError, lookup_evidence
 from core.llm.gateway import ModelError
 from core.validation import ContractLoadError, ContractValidator
 from orchestration.evidence import preview_scope
-from orchestration.knowledge import KnowledgeStore
+from orchestration.knowledge import KnowledgeStore, checked_knowledge_blobs
 from orchestration.knowledge_model import scope as knowledge_scope
 from orchestration.run_store import RunStore, RunStoreError
 from orchestration.scan import ScanError, literal_evidence, scan_repository
@@ -24,7 +24,10 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="sysanalyze", description="Source and document analysis")
     commands = parser.add_subparsers(dest="command", required=True)
     schema = commands.add_parser("schema").add_subparsers(dest="action", required=True)
-    schema.add_parser("validate").add_argument("file", type=Path)
+    validate = schema.add_parser("validate")
+    validate.add_argument("file", type=Path)
+    validate.add_argument("--schema", help="bundled artifact schema name (e.g. knowledge)")
+    validate.add_argument("--repo", type=Path, help="check knowledge evidence at its pinned commit")
     dataset = commands.add_parser("dataset").add_subparsers(dest="action", required=True)
     dataset.add_parser("validate", help="check reviewed sample files together").add_argument(
         "files", type=Path, nargs="+"
@@ -122,6 +125,25 @@ def _emit(document: object) -> None:
     print(json.dumps(document, ensure_ascii=True, separators=(",", ":")))
 
 
+def _check_schema(path: Path, schema: str | None, repo: Path | None) -> int:
+    def check(kind: str, document: dict[str, Any]) -> list[str]:
+        if kind != "knowledge" or repo is None:
+            return ["--repo is supported only for the knowledge schema"]
+        checked_knowledge_blobs(repo, document)
+        return []
+
+    try:
+        errors = ContractValidator.bundled().check_file(
+            path, schema=schema, artifact_check=check if repo is not None else None
+        )
+        code = 30 if errors else 0
+    except (RunStoreError, ScanError) as exc:
+        errors = [f"{exc.code}: {exc}"]
+        code = exc.exit_code
+    _emit({"ok": not errors, "errors": errors, "evidence_checked": repo is not None and not errors})
+    return code
+
+
 def _dataset_errors(files: list[Path]) -> list[str]:
     records = []
     errors = []
@@ -162,11 +184,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
     try:
-        if args.command in ("schema", "dataset"):
-            if args.command == "schema":
-                errors = ContractValidator.bundled().check_file(args.file)
-            else:
-                errors = _dataset_errors(args.files)
+        if args.command == "schema":
+            return _check_schema(args.file, args.schema, args.repo)
+        if args.command == "dataset":
+            errors = _dataset_errors(args.files)
             _emit({"ok": not errors, "errors": errors})
             return 30 if errors else 0
         if args.command == "kb":

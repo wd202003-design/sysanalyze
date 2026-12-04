@@ -15,6 +15,7 @@ from core.keycode import detect_license
 from core.references import line_count
 from core.sensitive import sensitive_text
 from core.validation import ContractValidator
+from core.validation.knowledge import citations
 from orchestration.knowledge_release import release
 from orchestration.run_store import Document, RunStoreError, content_hash
 from orchestration.scan import _git, cited_blobs
@@ -25,6 +26,23 @@ def invalid(message: str) -> RunStoreError:
     return RunStoreError("E_SCHEMA_INVALID", message, 30, retryable=False)
 
 
+def checked_knowledge_blobs(repo: Path, proposal: Document) -> dict[str, bytes]:
+    """Check repository-root evidence coordinates against the proposal's Git commit."""
+    paths = {c["span"]["path"] for row in proposal["items"] for _, c in citations(row)}
+    commit = proposal["commit"]
+    blobs = cited_blobs(repo, commit, paths, reject_oversized=True)
+    # ls-tree also accepts a tree or tag object ID, neither of which pins a commit.
+    if _git(repo, "cat-file", "-t", commit).strip() != b"commit":
+        raise invalid("Knowledge must reference a Git commit object.")
+    lengths = {path: line_count(blob) for path, blob in blobs.items()}
+    for row in proposal["items"]:
+        for location, citation in citations(row):
+            span = citation["span"]
+            if span["end_line"] > lengths.get(span["path"], 0):
+                raise invalid(f"{location}: no such text range in the selected Git commit.")
+    return blobs
+
+
 def prepare_review(
     repo: Path, run_id: str, commit: str, proposal: Document
 ) -> tuple[Document, list[str]]:
@@ -33,13 +51,7 @@ def prepare_review(
         raise invalid("Knowledge proposal contains sensitive text.")
     if validator.validate("knowledge", proposal) or proposal["commit"] != commit:
         raise invalid("Knowledge proposal must match the selected Git commit and contract.")
-    citations = [
-        c for row in proposal["items"] for c in [*row["evidence"], *row["counterevidence"]]
-    ]
-    blobs = cited_blobs(repo, commit, {c["span"]["path"] for c in citations})
-    lengths = {path: line_count(blob) for path, blob in blobs.items()}
-    if any(c["span"]["end_line"] > lengths.get(c["span"]["path"], 0) for c in citations):
-        raise invalid("Knowledge citation does not resolve in the selected Git tree.")
+    blobs = checked_knowledge_blobs(repo, proposal)
     parents = _git(repo, "rev-list", "--parents", "-n", "1", commit).decode("ascii").split()[1:]
     slices, unavailable = extract(repo, commit, proposal)
     items = []

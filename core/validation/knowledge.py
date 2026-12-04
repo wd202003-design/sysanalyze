@@ -1,11 +1,25 @@
 """Cross-record constraints for a complete, versioned knowledge review."""
 
+from collections.abc import Iterator
 from pathlib import PurePosixPath
 from typing import Any
 
 from packaging.licenses import InvalidLicenseExpression, canonicalize_license_expression
 
+from core.sensitive import sensitive_text
+
 type Document = dict[str, Any]
+
+
+def citations(row: Document) -> Iterator[tuple[str, Document]]:
+    for field in ("evidence", "counterevidence"):
+        for index, citation in enumerate(row[field]):
+            span = citation["span"]
+            display_path = "[redacted]" if sensitive_text(span["path"]) else span["path"]
+            yield (
+                f"{row['id']} {field}[{index}] {display_path}:{span['start_line']}-{span['end_line']}",
+                citation,
+            )
 
 
 def knowledge_errors(proposal: Document) -> list[str]:
@@ -21,7 +35,7 @@ def knowledge_errors(proposal: Document) -> list[str]:
                 or not row["evidence"][index]["span"].get("symbol")
             ):
                 return ["code classification requires a cited primary symbol"]
-        for citation in [*row["evidence"], *row["counterevidence"]]:
+        for location, citation in citations(row):
             span = citation["span"]
             path = PurePosixPath(span["path"])
             if (
@@ -32,7 +46,7 @@ def knowledge_errors(proposal: Document) -> list[str]:
                 or "\x00" in str(path)
                 or span["end_line"] < span["start_line"]
             ):
-                return ["invalid knowledge evidence span"]
+                return [f"{location}: invalid knowledge evidence span"]
     return []
 
 

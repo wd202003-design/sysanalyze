@@ -5,39 +5,31 @@ from pathlib import Path
 from core.llm.gateway import digest
 from core.sensitive import sensitive_text
 from core.validation import ContractValidator
-from orchestration.knowledge import invalid
+from core.validation.knowledge import citations
+from orchestration.knowledge import checked_knowledge_blobs, invalid
 from orchestration.models import Gateway
 from orchestration.run_store import Document
-from orchestration.scan import cited_blobs
 
 TASKS = {"knowledge": "1.0", "knowledge_verifier": "1.0"}
 
 
 def packages(repo: Path, proposal: Document) -> list[tuple[Document, Document]]:
-    if ContractValidator.bundled().validate("knowledge", proposal):
-        raise invalid("Invalid knowledge input.")
+    if errors := ContractValidator.bundled().validate("knowledge", proposal):
+        raise invalid(f"Invalid knowledge input: {errors[0]}")
     commit = proposal["commit"]
-    paths = {
-        c["span"]["path"]
-        for row in proposal["items"]
-        for c in [*row["evidence"], *row["counterevidence"]]
-    }
-    blobs = cited_blobs(repo, commit, paths)
+    blobs = checked_knowledge_blobs(repo, proposal)
     result = []
     for row in proposal["items"]:
         refs = {}
         evidence = []
-        for n, c in enumerate([*row["evidence"], *row["counterevidence"]], 1):
+        for n, (location, c) in enumerate(citations(row), 1):
             key = f"S{n}"
             span = c["span"]
-            blob = blobs.get(span["path"], b"")
-            lines = blob.removesuffix(b"\n").split(b"\n") if blob else []
-            if b"\0" in blob or span["end_line"] > len(lines):
-                raise invalid("Missing knowledge evidence coordinate.")
+            lines = blobs[span["path"]].removesuffix(b"\n").split(b"\n")
             try:
                 text = b"\n".join(lines[span["start_line"] - 1 : span["end_line"]]).decode()
             except UnicodeError as exc:
-                raise invalid("Knowledge evidence must be UTF-8.") from exc
+                raise invalid(f"{location}: knowledge evidence must be UTF-8.") from exc
             refs[key] = c
             evidence.append({"id": key, "kind": c["kind"], "span": span, "text": text})
         primary = f"S{row['code']['citation'] + 1}" if "code" in row else None
@@ -51,6 +43,7 @@ def packages(repo: Path, proposal: Document) -> list[tuple[Document, Document]]:
 
 
 def scope(repo: Path, proposal: Document) -> Document:
+    checked = packages(repo, proposal)
     return {
         "commit": proposal["commit"],
         "packages": [
@@ -59,7 +52,7 @@ def scope(repo: Path, proposal: Document) -> Document:
                 "evidence_hash": digest([data["commit"], data["evidence"]]),
                 "sources": [{k: v for k, v in e.items() if k != "text"} for e in data["evidence"]],
             }
-            for row, (data, _) in zip(proposal["items"], packages(repo, proposal), strict=True)
+            for row, (data, _) in zip(proposal["items"], checked, strict=True)
         ],
     }
 

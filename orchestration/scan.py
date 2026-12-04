@@ -198,10 +198,16 @@ def stage_snapshot(
     result = inventory(PurePosixPath(path) for path, _, _ in entries)
     languages = list(result.languages)
     report_version = "2.0" if "typescript" in languages else "1.0"
+    coverage = dict(result.coverage_gaps)
+    coverage_note = ""
+    if coverage:
+        counts = ", ".join(f"{ext}={count}" for ext, count in coverage.items())
+        coverage_note = f"{sum(coverage.values())} source-like files not covered: {counts}"
     if not languages:
         raise ScanError(
             "E_REPO_UNSUPPORTED",
-            "No supported source files in the selected commit.",
+            "No supported source files in the selected commit."
+            + (f" {coverage_note}" if coverage else ""),
             30,
             retryable=False,
         )
@@ -211,6 +217,8 @@ def stage_snapshot(
     outputs: dict[str, Document] = {}
     gaps = 0
     summary = f"{result.files} tracked regular files, {result.sources} source files, {result.documents} documents"
+    if stage == "scan_boundary" and coverage_note:
+        summary += f"; {coverage_note}"
     if stage == "build_graph":
         selected, skipped = _select(entries)
         graph = build_structure(commit, _sources(repo, selected))
@@ -275,6 +283,9 @@ def stage_snapshot(
         "artifacts": artifacts,
         "environment": {"tool_versions": tool_versions},
     }
+    if coverage:
+        manifest["schema_version"] = "2.1" if "typescript" in languages else "1.1"
+        manifest["repo"] = {**repo_info, "coverage_gaps": coverage}
     events: list[Document] = [
         {**common, "seq": 0, "ts": start, "type": "run_started", "payload": {"goal": goal}},
         {**common, "seq": 1, "ts": start, "type": "stage_started", "stage": stage},
@@ -298,21 +309,26 @@ def stage_snapshot(
             "payload": {"status": "done", "artifacts": paths},
         },
     ]
+    warnings = []
+    if stage == "scan_boundary" and coverage_note:
+        warnings.append(("W_UNCOVERED_SOURCE", coverage_note))
     if gaps:
         messages = (
             [f"{item['path']}: {item['reason']}" for item in skipped]
             if stage == "model_systems"
             else ["See the structure graph for per-file coverage warnings."]
         )
+        warnings.extend(("W_LOW_CONFIDENCE_GRAPH", message) for message in messages)
+    if warnings:
         events[2:2] = [
             {
                 **common,
                 "ts": end,
                 "type": "warning",
                 "stage": stage,
-                "payload": {"code": "W_LOW_CONFIDENCE_GRAPH", "message": message},
+                "payload": {"code": code, "message": message},
             }
-            for message in messages
+            for code, message in warnings
         ]
         for seq, event in enumerate(events):
             event["seq"] = seq
@@ -333,7 +349,9 @@ def scan_repository(
     return {"run_id": run_id, "status": "done"}
 
 
-def cited_blobs(repo: Path, commit: str, paths: set[str]) -> dict[str, bytes]:
+def cited_blobs(
+    repo: Path, commit: str, paths: set[str], *, reject_oversized: bool = False
+) -> dict[str, bytes]:
     """Only ordinary Git blobs at explicitly cited repository-root paths are eligible."""
     if not re.fullmatch("[a-f0-9]{40}", commit) or not (repo.resolve() / ".git").exists():
         raise ScanError(
@@ -342,7 +360,14 @@ def cited_blobs(repo: Path, commit: str, paths: set[str]) -> dict[str, bytes]:
     selected = [
         item for item in _entries(_git(repo, "ls-tree", "-rlz", commit)) if item[0] in paths
     ]
-    bounded = [item for item in selected if item[2] <= 2 * 1024**2]
+    bounded = []
+    for item in selected:
+        if item[2] <= 2 * 1024**2:
+            bounded.append(item)
+        elif reject_oversized:
+            raise ScanError(
+                "E_BUDGET_EXCEEDED", "A cited blob exceeds 2 MiB.", 20, retryable=False
+            )
     if sum(item[2] for item in bounded) > 128 * 1024**2:
         raise ScanError("E_BUDGET_EXCEEDED", "Cited blobs exceed budget.", 20, retryable=False)
     return dict(_sources(repo, bounded))

@@ -10,7 +10,9 @@ from core.findings import findings
 from core.validation import ContractValidator
 from eval.m2_replay import ROOT, fixture_repository
 from eval.m3_replay import fixture_config
+from orchestration.knowledge import checked_knowledge_blobs
 from orchestration.run_store import RunStore, RunStoreError
+from orchestration.scan import ScanError, cited_blobs
 from orchestration.workflow import resume_workflow, start_workflow
 
 
@@ -198,6 +200,30 @@ def test_bad_coordinates_cannot_enter_review(tmp_path):
     proposal["items"][0]["evidence"][0]["span"]["end_line"] = 9000
     with pytest.raises(RunStoreError):
         begin(repo, tmp_path / "runs", proposal)
+
+    span = proposal["items"][0]["evidence"][0]["span"]
+    span.update(path="absent.md", start_line=1, end_line=1)
+    with pytest.raises(RunStoreError, match="no such text range") as absent:
+        checked_knowledge_blobs(repo, proposal)
+    assert absent.value.code == "E_SCHEMA_INVALID"
+
+    span["path"] = "README.md"
+    (repo / "README.md").write_bytes(b"x" * (2 * 1024**2) + b"\n")
+    git = [
+        "git",
+        "-C",
+        str(repo),
+        "-c",
+        "user.name=fixture",
+        "-c",
+        "user.email=test@example.invalid",
+    ]
+    subprocess.run([*git, "commit", "-qam", "oversized citation"], check=True)
+    proposal["commit"] = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+    assert cited_blobs(repo, proposal["commit"], {"README.md"}) == {}
+    with pytest.raises(ScanError, match="2 MiB") as oversized:
+        checked_knowledge_blobs(repo, proposal)
+    assert oversized.value.code == "E_BUDGET_EXCEEDED"
 
 
 def test_new_schemas_and_semantics():

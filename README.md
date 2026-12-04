@@ -16,7 +16,7 @@ uv run --locked sysanalyze schema validate examples/loops.example.json
 uv run --locked sysanalyze dataset validate examples/domain_sample.example.json
 ```
 
-两个校验命令成功时均输出 `{"ok":true,"errors":[]}`。仓内示例使用虚构数据。检查自己的数据集时，将所有待检查的样本文件一次传给 `dataset validate`，它会检查证据区间是否重复标注，以及同一仓库是否跨训练、验证或测试集。[监督样本示例](examples/domain_sample.example.json)
+两个命令成功时都有 `ok:true` 和空的 `errors`。`schema validate` 默认只核对契约；校验知识提案时可加 `--schema knowledge --repo /path/to/repo` 检查提案提交中的引用坐标。坐标存在不代表陈述已被证实。仓内示例使用虚构数据。检查自己的数据集时，将所有待检查的样本文件一次传给 `dataset validate`，它会检查证据区间是否重复标注，以及同一仓库是否跨训练、验证或测试集。[监督样本示例](examples/domain_sample.example.json)
 
 ## 演练从候选到反馈图
 
@@ -44,7 +44,7 @@ uv run --locked sysanalyze status "$run_id" --runs-dir "$runs_dir"
 uv run --locked sysanalyze events "$run_id" --runs-dir "$runs_dir"
 ```
 
-`status` 返回运行清单，可查看固定的提交号及识别出的语言。`events` 每行输出一个 JSON 事件，`stage_done.payload.summary` 给出常规文件、源码和文档数量。清点读取已提交的 Git 树，跳过符号链接与子模块。文档计入 Markdown、reStructuredText、TXT 及无扩展名的 README。运行结束后，可在 `$runs_dir/$run_id/` 查看 `manifest.json` 与 `events.jsonl`。[CLI 协议与退出码](docs/cli.md)
+`status` 返回运行清单，可查看固定的提交号及识别出的语言。`events` 每行输出一个 JSON 事件，`stage_done.payload.summary` 给出常规文件、已识别源码和文档数量。遇到已登记但没有适配器的疑似源码扩展名，清单中的 `repo.coverage_gaps` 会列出各扩展名的文件数，并发出一条非阻塞告警。清点读取已提交的 Git 树，跳过符号链接与子模块。文档计入 Markdown、reStructuredText、TXT 及无扩展名的 README。运行结束后，可在 `$runs_dir/$run_id/` 查看 `manifest.json` 与 `events.jsonl`。[CLI 协议与退出码](docs/cli.md)
 
 ## 按提交查证源码和文档
 

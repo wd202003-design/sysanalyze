@@ -1,4 +1,4 @@
-# sysanalyze CLI 与协议契约 (v1.4 草案 · 2026-11-27)
+# sysanalyze CLI 与协议契约 (v1.5 草案 · 2026-12-01)
 
 适配层(CLI / pi 扩展 / CI)只依赖本文件与 `schemas/`,不得依赖内核内部代码。
 
@@ -45,9 +45,13 @@ uv run --locked sysanalyze show RULE_RUN_ID loops --runs-dir ./runs
 
 将占位符替换为相应提交或相应阶段返回的运行 ID。`show evidence` 根据路径、符号、测试回调名或章节名返回提交及证据行区间。符号与标题同时提供时返回两类匹配。加 `--text` 时必须提供 `--repo` 和 `--path`，结果为该提交中逐行区分大小写的字面命中。文本查询仅返回坐标。`--limit` 控制展示条数，`total` 为截断前总数。建图与规则跳过超过 2 MiB 的单个 blob 并记录缺口，选中文件累计超过 128 MiB 时以 `E_BUDGET_EXCEEDED` 结束。产物的 SHA-256 在发布前及 `show` 读取时核对。
 
-**版本迁移。** `structure` 与 `evidence_gold` 是独立的 1.0 契约。含 `typescript` 的运行使用 manifest 2.0 与 loops 2.0，语言字段同时代表 TS 和 TSX。旧版严格消费者须升级后再读取这两类 2.0 产物。其余运行仍写 1.0；事件沿用 1.0。历史 1.x 运行可继续读取。[结构图契约](structure.md) · [人工基线与评测](pilot.md)
+**清点覆盖与版本迁移。** 对有受支持源码的提交，若命中未支持的疑似源码扩展名，`status` 的 `repo.coverage_gaps` 按小写扩展名给出文件数（例如 `{".cs":1,".js":1}`），`scan_boundary` 的阶段摘要及一条 `W_UNCOVERED_SOURCE` 告警报告同一缺口。这是扩展名清单，不代表识别了所有语言，更不是知识召回率。完全没有受支持源码时仍返回 `E_REPO_UNSUPPORTED`（30）。
 
-**领域样本。** `schema validate` 可检查单份按 `domain_sample` 命名的契约文件。`dataset validate FILE...` 接受任意文件名，每文件一份 JSON 样本，校验整个传入集合；同一任务和源码区间重复，或同一仓库出现在多个划分中即失败。两个校验命令均输出 `{ok, errors}`，成功退出 0、输入无效退出 30。该契约独立使用 1.0；规范化的仓库根相对路径（路径段禁止为空或为单个点）、证据行区间、完整提交号、人工裁决引用和用途授权引用都必须提供。实际训练前还须核验这两项引用、源码与授权范围，虚构示例仅演示格式。
+manifest 的语言主版本不变：含 TS/TSX 用 2.x，其余用 1.x。仅有缺口时才写新字段并用 1.1 / 2.1；旧严格消费者须升级，不能把历史清单缺少该字段解释为已验证全面覆盖。无缺口仍写 1.0 / 2.0。loops 继续使用 1.0 / 2.0；事件、`structure` 与 `evidence_gold` 均不因本次变更升版。[结构图契约](structure.md) · [人工基线与评测](pilot.md)
+
+**校验边界。** `schema validate FILE --schema knowledge` 可校验任意文件名的知识提案。`--schema` 是内置契约名，不是外部 schema 路径；省略时沿用约定文件名，未知文件名再尝试从内容确定唯一契约。契约校验包括已登记的语义规则，不读取仓库。要核对知识提案的引用，用 `schema validate FILE --schema knowledge --repo REPO`：按提案的固定提交校验每条支持与反证的路径和行区间，不使用未提交的工作树。`evidence_checked:true` 只表示坐标核对通过，不表示陈述成立、符号身份已确认或允许复用；未指定仓库或核对失败时为 `false`。其他契约不支持 `--repo`，不得静默略过。`kb scope` 的坐标错误定位到条目、引用和路径。
+
+**领域样本。** `dataset validate FILE...` 接受任意文件名，每文件一份 JSON 样本，校验整个传入集合；同一任务和源码区间重复，或同一仓库出现在多个划分中即失败。该命令仍输出 `{ok, errors}`，成功退出 0、输入无效退出 30。该契约独立使用 1.0；规范化的仓库根相对路径（路径段禁止为空或为单个点）、证据行区间、完整提交号、人工裁决引用和用途授权引用都必须提供。实际训练前还须核验这两项引用、源码与授权范围，虚构示例仅演示格式。
 
 ### M2 回路确认与反馈图
 
@@ -90,7 +94,7 @@ uv run --locked sysanalyze show RULE_RUN_ID loops --runs-dir ./runs
 | `sysanalyze kb search [--code-kind framework\|algorithm\|business] [--role R] [--pattern P] [--lang L] [--topic T] [--reuse copy\|adapt\|reference] [--license-ok SPDX,...] [--text Q] [--limit N]` | 检索知识库 | `{results:[kb_entry 摘要...]}` | 已交付;`--text` 为线性扫描(ISS-044) |
 | `sysanalyze kb get ID [--with-snippet]` | 读取条目 | kb_entry(+ 代码) | 已交付 |
 | `sysanalyze kb check ID --repo REPO` | 检查来源 commit 是否变化、许可证与依赖 | `{id, status, license_ok, source_changed, issues[]}` | 已交付 |
-| `sysanalyze schema validate FILE` | 校验文件 | `{ok, errors[]}` | 已交付 |
+| `sysanalyze schema validate FILE [--schema NAME] [--repo REPO]` | 校验文件；可选核对知识提案的证据坐标 | `{ok, errors[], evidence_checked}` | 已交付 |
 
 `run --lang` 选项尚未实现。v1 语言口径见 ADR-011:Python 与 TypeScript/TSX 为符号级;Go、Java 为文件级,符号级结构图由 T-092 补齐。
 
@@ -170,7 +174,7 @@ render_cld, draw_conclusions, extract_keycode, slice_closure, store_to_kb`。
 错误(`E_*`,带 `retryable`):`E_TOOL_MISSING`、`E_TOOL_FAILED`、`E_SCHEMA_INVALID`、
 `E_LLM_OUTPUT_INVALID`、`E_BUDGET_EXCEEDED`、`E_REPO_UNSUPPORTED`、`E_INTERNAL`。
 
-警告(`W_*`):`W_LOW_CONFIDENCE_GRAPH`(Lua/Perl 或动态特性)、`W_LICENSE_UNKNOWN`、
+警告(`W_*`):`W_UNCOVERED_SOURCE`（清点发现已登记扩展名的疑似源码未覆盖；按扩展名聚合，不宣称识别所有语言）、`W_LOW_CONFIDENCE_GRAPH`(Lua/Perl 或动态特性)、`W_LICENSE_UNKNOWN`、
 `W_PARTIAL_BUILD`（T-091：Go/JDK 缺失时按文件告警并提示安装；保留已核对的路径、行区间和 blob 摘要，不生成该文件的切片或代码条目）、`W_NO_EVIDENCE_DROPPED`(无证据的回路已丢弃)。
 
 ## 7. 与 LangGraph、宿主适配的映射

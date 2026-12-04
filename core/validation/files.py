@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 from pathlib import Path
-from typing import TYPE_CHECKING, TextIO
+from typing import TYPE_CHECKING, Any, TextIO
+
+type ArtifactCheck = Callable[[str, dict[str, Any]], list[str]]
 
 if TYPE_CHECKING:
     from .contracts import ContractValidator
@@ -41,11 +43,15 @@ def _check_stream(contracts: ContractValidator, stream: TextIO) -> list[str]:
 
 
 def check_contract_file(
-    contracts: ContractValidator, path: Path, kinds: Collection[str]
+    contracts: ContractValidator,
+    path: Path,
+    kinds: Collection[str],
+    schema: str | None,
+    artifact_check: ArtifactCheck | None,
 ) -> list[str]:
-    kind = _file_kind(path.name, kinds)
-    if kind is None:
-        return [f"cannot infer schema for {path.name}"]
+    if schema is not None and schema not in kinds:
+        return [f"unknown artifact schema; choose from: {', '.join(sorted(kinds))}"]
+    kind = schema if schema is not None else _file_kind(path.name, kinds)
     try:
         root = path.parent.resolve(strict=True)
         target = path.resolve(strict=True)
@@ -53,10 +59,25 @@ def check_contract_file(
             return ["selected path is not a file in the allowed directory"]
         with target.open(encoding="utf-8") as stream:
             if path.suffix == ".jsonl":
+                if artifact_check is not None:
+                    return ["repository evidence checking is not supported for JSONL"]
+                if kind is None:
+                    return ["cannot infer JSONL schema; use --schema events"]
                 if kind != "events":
                     return [f"JSONL is not supported for {kind}"]
                 return _check_stream(contracts, stream)
-            return contracts.validate(kind, json.load(stream))
+            document = json.load(stream)
+            if kind is None:
+                matches = contracts.candidates(document)
+                if len(matches) != 1:
+                    return [
+                        f"cannot infer schema; candidates: {', '.join(matches) or 'none'}; use --schema"
+                    ]
+                kind = matches[0]
+            errors = contracts.validate(kind, document)
+            if not errors and artifact_check is not None:
+                return artifact_check(kind, document)
+            return errors
     except json.JSONDecodeError as exc:
         return [f"invalid JSON at line {exc.lineno}, column {exc.colno}"]
     except (OSError, UnicodeError) as exc:

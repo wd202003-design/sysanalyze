@@ -10,7 +10,7 @@ from jsonschema.exceptions import SchemaError
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
-from .files import check_contract_file
+from .files import ArtifactCheck, check_contract_file
 from .gold import gold_errors
 from .knowledge import (
     code_entry_errors,
@@ -131,5 +131,18 @@ class ContractValidator:
             for message in self.event_errors(event, index)
         ]
 
-    def check_file(self, path: Path) -> list[str]:
-        return check_contract_file(self, path, self._validators.keys())
+    def candidates(self, document: object) -> list[str]:
+        if not isinstance(document, dict):
+            return []
+        return sorted(
+            kind
+            for kind, validator in self._validators.items()
+            if not isinstance(validator.schema, bool)
+            and (required := validator.schema.get("required"))
+            and set(required) <= document.keys()
+        )
+
+    def check_file(
+        self, path: Path, *, schema: str | None = None, artifact_check: ArtifactCheck | None = None
+    ) -> list[str]:
+        return check_contract_file(self, path, self._validators.keys(), schema, artifact_check)
